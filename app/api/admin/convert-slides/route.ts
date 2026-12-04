@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/adminSession";
 import { createSupabaseAdminClient } from "@/lib/supabase/client";
+
+// Untyped handle, as elsewhere: the generated types lag behind the newer course_materials columns.
+type Db = { from: (table: string) => any }; // eslint-disable-line @typescript-eslint/no-explicit-any
+const db = () => createSupabaseAdminClient() as unknown as Db;
 import { swapEntryToPdf, type PdfSwapResult } from "@/lib/courseReps/pdfCopies";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +24,7 @@ export async function GET(request: Request) {
   }
   // ?after=<id> resumes where the last visit stopped.
   const resumeAfter = new URL(request.url).searchParams.get("after") ?? "";
-  const { data, error } = await createSupabaseAdminClient()
+  const { data, error } = await db()
     .from("course_materials")
     .select("id, url")
     .eq("entry_type", "material")
@@ -34,7 +38,7 @@ export async function GET(request: Request) {
   const counts: Record<PdfSwapResult, number> = { converted: 0, "already-pdf": 0, changed: 0, failed: 0 };
   let last = resumeAfter;
   let done = 0;
-  for (const entry of data ?? []) {
+  for (const entry of (data ?? []) as Array<{ id: string; url: string | null }>) {
     if (Date.now() > stopAt) break;
     counts[await swapEntryToPdf(entry)] += 1;
     last = entry.id;
