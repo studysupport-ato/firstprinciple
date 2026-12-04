@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import { driveMediaUrl, drivePreviewUrl, type DriveItem } from "@/lib/site/materialsHub";
+import { driveMediaUrl, drivePreviewUrl, getDriveFile, type DriveItem } from "@/lib/site/materialsHub";
 import { CREAM, GOLD, INK, goldPlate } from "./ui";
 
 // The "legacy" build also runs on older phones (older iPhone Safari can’t run the modern build).
@@ -35,14 +35,35 @@ function loadLib() {
   return libPromise;
 }
 
+/** Thrown when a file should open in Google's viewer instead (not a PDF, or too big to download on a phone). */
+const USE_DRIVE = "use-drive";
+
+// What each file really is. Rep uploads are linked by URL alone, so until we ask we don't know
+// whether it's a 2 MB PDF or a 40 MB PowerPoint.
+const meta = new Map<string, Promise<DriveItem | null>>();
+function fileInfo(item: DriveItem) {
+  if (item.size != null) return Promise.resolve(item);
+  let p = meta.get(item.id);
+  if (!p) {
+    p = getDriveFile(item.id).catch(() => null);
+    meta.set(item.id, p);
+  }
+  return p;
+}
+
 // Opened files stay in memory for the visit, so going back to a deck is instant.
 const docs = new Map<string, { promise: Promise<PDFDocumentProxy>; progress: number; listeners: Set<(p: number) => void> }>();
-function openDoc(id: string) {
+function openDoc(item: DriveItem) {
+  const id = item.id;
   let entry = docs.get(id);
   if (!entry) {
     const listeners = new Set<(p: number) => void>();
     const created: { promise: Promise<PDFDocumentProxy>; progress: number; listeners: Set<(p: number) => void> } = { promise: Promise.resolve(null as unknown as PDFDocumentProxy), progress: 0, listeners };
-    created.promise = loadLib().then((pdfjs) => {
+    created.promise = fileInfo(item).then((info) => {
+      // Unknown (details lookup failed): try PDF.js as before.
+      if (info && opensInDrive(info)) throw new Error(USE_DRIVE);
+      return loadLib();
+    }).then((pdfjs) => {
       const load = (simple: boolean) => {
         // Second try: one plain download (no partial requests), which some phones need.
         const task = pdfjs.getDocument(simple ? { url: driveMediaUrl(id), disableRange: true, disableStream: true } : { url: driveMediaUrl(id), disableAutoFetch: true, rangeChunkSize: 1048576 });
@@ -53,7 +74,11 @@ function openDoc(id: string) {
         };
         return task.promise;
       };
-      return load(false).catch(() => load(true));
+      // Retry with a plain download only for network trouble: a file that isn't a PDF won't become one.
+      return load(false).catch((err: { name?: string }) => {
+        if (err?.name === "InvalidPDFException" || err?.name === "PasswordException") throw err;
+        return load(true);
+      });
     });
     created.promise.catch(() => docs.delete(id));
     entry = created;
@@ -71,7 +96,8 @@ function openDoc(id: string) {
 export function preloadSlides(fileId?: string) {
   if (typeof window === "undefined") return;
   void loadLib().catch(() => undefined);
-  if (fileId) void openDoc(fileId).promise.catch(() => undefined);
+  // Only the details are fetched first, so touching a PowerPoint no longer starts a big download.
+  if (fileId) void openDoc({ id: fileId, name: "", mimeType: "application/pdf", size: null, isFolder: false }).promise.catch(() => undefined);
 }
 
 // Draws pages one at a time so the slide on screen is never waiting behind thumbnails.
@@ -84,7 +110,8 @@ function enqueue<T>(job: () => Promise<T>): Promise<T> {
 
 export function SlideDeck({ item, title, onPage }: { item: DriveItem; title: string; onPage?: (page: number, total: number) => void }) {
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
-  const big = isPdfItem(item) && (item.size ?? 0) > DRIVE_VIEWER_FROM_BYTES;
+  const [info, setInfo] = useState<DriveItem>(item);
+  const big = isPdfItem(info) && (info.size ?? 0) > DRIVE_VIEWER_FROM_BYTES;
   const [failed, setFailed] = useState(opensInDrive(item));
   const [progress, setProgress] = useState(0);
   const [page, setPage] = useState(1);
@@ -98,7 +125,8 @@ export function SlideDeck({ item, title, onPage }: { item: DriveItem; title: str
   useEffect(() => {
     if (opensInDrive(item)) return;
     let cancelled = false;
-    const entry = openDoc(item.id);
+    const entry = openDoc(item);
+    void fileInfo(item).then((i) => i && !cancelled && setInfo(i));
     setProgress(entry.progress);
     const listen = (p: number) => !cancelled && setProgress(p);
     entry.listeners.add(listen);

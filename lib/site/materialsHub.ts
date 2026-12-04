@@ -288,6 +288,16 @@ export async function listDriveFolder(folderId: string, signal?: AbortSignal): P
   return items;
 }
 
+/** One file's name, type and size: a few hundred bytes, so we can choose a viewer before downloading anything. */
+export async function getDriveFile(fileId: string, signal?: AbortSignal): Promise<DriveItem> {
+  if (!DRIVE_API_KEY) throw new Error("missing-key");
+  const params = new URLSearchParams({ fields: "id, name, mimeType, size", supportsAllDrives: "true", key: DRIVE_API_KEY });
+  const response = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?${params}`, { signal });
+  if (!response.ok) throw new Error(`drive-${response.status}`);
+  const f = (await response.json()) as { id: string; name: string; mimeType: string; size?: string };
+  return { id: f.id, name: f.name, mimeType: f.mimeType, size: f.size ? Number(f.size) : null, isFolder: f.mimeType === "application/vnd.google-apps.folder" };
+}
+
 export function driveFolderUrl(folderId: string) {
   return `https://drive.google.com/drive/folders/${folderId}`;
 }
