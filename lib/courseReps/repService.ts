@@ -22,6 +22,7 @@ import { parseDriveFileId, parseDriveFolderId } from "@/lib/site/materialsHub";
 import { notifyRepUpload } from "./uploadPush";
 import { after } from "next/server";
 import { tellOwner } from "./adminUpdates";
+import { swapMaterialToPdf } from "./pdfCopies";
 
 if (typeof window !== "undefined") {
   throw new Error("lib/courseReps/repService.ts is server-only.");
@@ -353,6 +354,8 @@ export async function repFinishUpload(input: { courseId: string; kind: UploadKin
   await markRep(created.id, rep);
   await placeLast(rep, created.id);
   after(() => notifyRepUpload({ departmentId: rep.departmentId, studyYear: rep.studyYear, courseId: course.id, courseTitle: course.courseTitle, title, kind: input.kind }));
+  // PowerPoint/Word: swap in a PDF copy once the rep's upload is saved.
+  after(() => swapMaterialToPdf(created.id, file.id));
   return created;
 }
 
@@ -560,6 +563,7 @@ export async function repFinishReplace(input: { materialId: string; fileId: stri
   if (error) throw new RepAccessError("Could not save the new version.");
   // The old copy goes to the Drive bin only if the site uploaded it (drive.file can't touch anything else).
   if (oldFile && oldFile !== file.id) await trashUploadedFile(oldFile);
+  after(() => swapMaterialToPdf(entry.id, file.id));
   if (input.notify !== false) {
     after(() => notifyRepUpload({ departmentId: rep.departmentId, studyYear: rep.studyYear, courseId: course.id, courseTitle: course.courseTitle, title: `${entry.courseTitle} (updated)`, kind: entry.description === "book" ? "books" : "slides" }));
   }

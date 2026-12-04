@@ -223,6 +223,58 @@ export async function finishUpload(fileId: string, folderId: string) {
   return { id: file.id, name: file.name, size: file.size ? Number(file.size) : null };
 }
 
+/* ─── PowerPoint/Word → PDF, so phones can open slides page by page ─── */
+
+const CONVERT_TO: Record<string, string> = {
+  "application/vnd.ms-powerpoint": "application/vnd.google-apps.presentation",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "application/vnd.google-apps.presentation",
+  "application/msword": "application/vnd.google-apps.document",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "application/vnd.google-apps.document",
+};
+
+/**
+ * Makes a PDF of a PowerPoint or Word file the site uploaded, in the same folder, shared by link.
+ * Google does the converting: copy the file as Google Slides/Docs, export that as PDF, then delete
+ * the temporary copy. Returns null when the file is already a PDF (or another type we leave alone).
+ * Throws when Google can't do it (e.g. exports over 10 MB); the original then stays as it was.
+ */
+export async function makePdfCopy(fileId: string): Promise<{ id: string; name: string; size: number | null } | null> {
+  const file = await drive<{ id: string; name: string; mimeType: string; parents?: string[] }>(`files/${encodeURIComponent(fileId)}?fields=id,name,mimeType,parents&supportsAllDrives=true`);
+  const target = CONVERT_TO[file.mimeType];
+  if (!target) return null;
+  const base = clean(file.name.replace(/\.(pptx?|docx?)$/i, ""));
+  const temp = await drive<{ id: string }>(`files/${encodeURIComponent(fileId)}/copy?fields=id&supportsAllDrives=true`, {
+    method: "POST",
+    body: JSON.stringify({ name: `${base} (converting)`, mimeType: target, parents: file.parents }),
+  });
+  try {
+    const token = await accessToken();
+    const exported = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(temp.id)}/export?mimeType=application%2Fpdf`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!exported.ok) throw new Error(`Google Drive export ${exported.status}: ${(await exported.text()).slice(0, 200)}`);
+    const pdf = await exported.arrayBuffer();
+
+    const boundary = `b2b${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+    const metadata = JSON.stringify({ name: `${base}.pdf`, mimeType: "application/pdf", parents: file.parents });
+    const body = new Blob([
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n--${boundary}\r\nContent-Type: application/pdf\r\n\r\n`,
+      pdf,
+      `\r\n--${boundary}--`,
+    ]);
+    const uploaded = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,name,size", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": `multipart/related; boundary=${boundary}` },
+      body,
+    });
+    if (!uploaded.ok) throw new Error(`Google Drive PDF upload ${uploaded.status}: ${(await uploaded.text()).slice(0, 200)}`);
+    const made = (await uploaded.json()) as { id: string; name: string; size?: string };
+    await drive(`files/${encodeURIComponent(made.id)}/permissions?fields=id&supportsAllDrives=true`, { method: "POST", body: JSON.stringify({ role: "reader", type: "anyone" }) });
+    return { id: made.id, name: made.name, size: made.size ? Number(made.size) : null };
+  } finally {
+    // The Google Slides/Docs copy was only needed for the export.
+    await drive(`files/${encodeURIComponent(temp.id)}?supportsAllDrives=true`, { method: "DELETE" }).catch(() => undefined);
+  }
+}
+
 /** Moves a file the site uploaded to the Drive's bin (recoverable for 30 days). */
 export async function trashUploadedFile(fileId: string) {
   try {

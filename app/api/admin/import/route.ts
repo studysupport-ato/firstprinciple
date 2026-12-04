@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/client";
 import { createCourseMaterialsAdminRepository } from "@/lib/content/adminRepository";
 import { courseUploadFolder, finishUpload, startUpload } from "@/lib/courseReps/googleDrive";
+import { swapMaterialToPdf } from "@/lib/courseReps/pdfCopies";
 
 export const dynamic = "force-dynamic";
 
@@ -103,6 +104,7 @@ export async function POST(request: Request) {
         kind: "link",
         credit: text(body.credit, 80) || access.credit,
       } as never);
+      after(() => swapMaterialToPdf(created.id, file.id));
       return NextResponse.json({ materialId: created.id, url });
     }
 
