@@ -271,6 +271,30 @@ export function LessonExperience({
   );
   const activeLesson = useMemo(() => ({ ...lesson, blocks: activeBlocks }), [lesson, activeBlocks]);
 
+  // After-lesson check: a board whose source carries data-b2b-check (always on the lesson's last step)
+  // must be finished before the day can be completed. The board runs in a sandboxed iframe and reports
+  // completion with a postMessage. Completion is remembered per lesson in this browser.
+  const checkOnStep = activeBlocks.some(
+    (block) => block.type === "visualizer" && typeof block.source === "string" && block.source.includes("data-b2b-check"),
+  );
+  const checkKey = `b2b-check-done:${lesson.id}`;
+  const [checkDone, setCheckDone] = useState(false);
+  useEffect(() => {
+    try { setCheckDone(window.localStorage.getItem(checkKey) === "1"); } catch { setCheckDone(false); }
+  }, [checkKey]);
+  useEffect(() => {
+    function onCheckMessage(event: MessageEvent) {
+      const data = event.data as { type?: string; status?: string; lessonId?: string } | null;
+      if (!data || data.type !== "b2b-lesson-check" || data.status !== "complete") return;
+      if (data.lessonId && data.lessonId !== lesson.id) return;
+      setCheckDone(true);
+      try { window.localStorage.setItem(checkKey, "1"); } catch { /* storage unavailable: unlocked for this visit only */ }
+    }
+    window.addEventListener("message", onCheckMessage);
+    return () => window.removeEventListener("message", onCheckMessage);
+  }, [checkKey, lesson.id]);
+  const completeLocked = isComplete && checkOnStep && !checkDone && !completedBefore && !preview && !testingMode;
+
   const blueprint = BLUEPRINT_WEEKS.includes(lesson.weekId);
   const baseTheme = themeForStep(activeBlocks, darkMode, blueprint);
   // A visualizer with a page to itself: the whole page takes the visualizer's own background colour.
@@ -482,6 +506,10 @@ export function LessonExperience({
       ) : quizPending ? (
         <span className="flex min-h-11 items-center rounded-full bg-white/20 px-6 font-sans text-sm font-semibold opacity-70">
           Finish the test to complete
+        </span>
+      ) : completeLocked ? (
+        <span className="flex min-h-11 items-center rounded-full bg-white/20 px-6 font-sans text-sm font-semibold opacity-70">
+          Answer the check to complete the day
         </span>
       ) : (
         <Link
