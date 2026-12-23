@@ -253,6 +253,8 @@ Run these commands from the repository root:
 | `npm run verify:admin-session-boundary` | Verify admin session boundaries |
 | `npm run seed:math151` | Seed Math 151 data; review the script and target environment first |
 | `npm run seed:math151:check` | Check Math 151 seed data without applying it |
+| `npm run seed:math251` | Add the Math 251 skeleton as drafts; rows that already exist are left alone |
+| `npm run seed:math251:check` | Check the Math 251 skeleton and count what is still to fill, without applying it |
 
 **Caution:** Seed commands may write data. Use only an authorized development or staging project, and inspect the seed script before running it. Do not run seed scripts against production unless the data change is intentionally approved.
 

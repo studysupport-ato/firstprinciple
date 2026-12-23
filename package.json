@@ -29,6 +29,8 @@
     "smoke:published-structure": "tsx scripts/smoke-published-structure.ts",
     "seed:math151": "tsx scripts/seed-math151.ts",
     "seed:math151:check": "tsx scripts/seed-math151.ts --check",
+    "seed:math251": "tsx scripts/seed-math251.ts",
+    "seed:math251:check": "tsx scripts/seed-math251.ts --check",
     "smoke:course-content": "tsx scripts/smoke-course-content.ts",
     "verify:profile-edit": "tsx scripts/verify-profile-edit.ts",
     "verify:day-persistence": "tsx scripts/verify-day-persistence.ts"

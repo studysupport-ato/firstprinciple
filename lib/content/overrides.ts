@@ -2,7 +2,7 @@ import type { ContentBlock, Lesson } from "./types";
 import type { Assessment } from "./types/assessment";
 import type { Chapter, Course, Week } from "./types/course";
 import type { Question } from "./types/question";
-import { math151Assessments, math151Lessons, math151Questions } from "./math151";
+import { baseAssessments, baseLessons, baseQuestions } from "./baseContent";
 import type { ContentStatus } from "./lifecycle";
 import { createStableId } from "../ids";
 
@@ -72,7 +72,7 @@ function saveRecord<T extends { id: string }>(key: string, record: T) {
 }
 
 export function getBaseLesson(lessonId: string) {
-  return math151Lessons.find((lesson) => lesson.id === lessonId);
+  return baseLessons.find((lesson) => lesson.id === lessonId);
 }
 
 export function getLocalCourses(): Course[] {
@@ -88,7 +88,7 @@ export function getLocalWeeks(): Week[] {
     .map(({ record }) => record)
     .map((week) => {
       const validIds = new Set<string>([
-        ...math151Lessons.map((lesson) => lesson.id),
+        ...baseLessons.map((lesson) => lesson.id),
         ...Object.values(readRecords<Lesson>(LESSON_RECORD_STORAGE_KEY)).map(({ record }) => record.id),
       ]);
       const sessionIds = (week.sessionIds ?? []).filter((id) => typeof id === "string" && id.trim().length > 0 && validIds.has(id));
@@ -124,7 +124,7 @@ export function removeCourseRecord(courseId: string) {
 
 function normalizeSessionIds(sessionIds: string[] | undefined): string[] {
   const validIds = new Set<string>([
-    ...math151Lessons.map((lesson) => lesson.id),
+    ...baseLessons.map((lesson) => lesson.id),
     ...getLocalLessons().map((lesson) => lesson.id),
   ]);
 
@@ -217,11 +217,11 @@ export function removeLessonFromWeek(lessonId: string, weekId?: string) {
 }
 
 export function getBaseQuestion(questionId: string) {
-  return math151Questions.find((question) => question.id === questionId);
+  return baseQuestions.find((question) => question.id === questionId);
 }
 
 export function getBaseAssessment(assessmentId: string) {
-  return math151Assessments.find((assessment) => assessment.id === assessmentId);
+  return baseAssessments.find((assessment) => assessment.id === assessmentId);
 }
 
 export function getLocalLessonOverride(lessonId: string): LessonOverride | null {

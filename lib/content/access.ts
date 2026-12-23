@@ -1,4 +1,4 @@
-import { math151Assessments, math151Chapters, math151Course, math151Lessons, math151Questions, math151Weeks } from "./math151";
+import { baseAssessments, baseChapters, baseCourses, baseLessons, baseQuestions, baseWeeks } from "./baseContent";
 import {
   getAllLocalAssessmentOverrides,
   getBaseQuestion,
@@ -17,12 +17,12 @@ import type { Lesson } from "./types/lesson";
 import type { Difficulty, Question, QuestionSource, QuestionStatus, QuestionType } from "./types/question";
 import { isPreviewVisible } from "./lifecycle";
 
-const courses: Course[] = [math151Course];
-const chapters: Chapter[] = math151Chapters;
-const weeks: Week[] = math151Weeks;
-const lessons: Lesson[] = math151Lessons;
-const questions: Question[] = math151Questions;
-const assessments: Assessment[] = math151Assessments;
+const courses: Course[] = baseCourses;
+const chapters: Chapter[] = baseChapters;
+const weeks: Week[] = baseWeeks;
+const lessons: Lesson[] = baseLessons;
+const questions: Question[] = baseQuestions;
+const assessments: Assessment[] = baseAssessments;
 
 export interface QuestionFilters {
   courseId?: string;

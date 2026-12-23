@@ -1,5 +1,6 @@
 export * from "./types";
 export * from "./math151";
+export * from "./math251";
 export * from "./access";
 export * from "./repository";
 export * from "./overrides";
