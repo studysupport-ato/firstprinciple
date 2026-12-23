@@ -15,6 +15,8 @@ const questionId = (day: DayOutline) => `math251-${day.slug}-check`;
 
 function lessonBlocks(day: DayOutline): ContentBlock[] {
   const id = (step: number, name: string) => `${day.slug}-step-${step}-${name}`;
+  // The admin editor only edits a worked example's title and markdown, so the text goes in both places.
+  const solution = `${TO_FILL} write out the working. Result to reach: ${day.example.answer}`;
   return [
     { id: id(1, "heading"), type: "heading", step: 1, text: "The Idea", level: 2 },
     { id: id(1, "markdown"), type: "markdown", step: 1, markdown: `${TO_FILL} introduce the idea in your own words. Points to cover:\n\n${day.cover.map((point) => `- ${point}`).join("\n")}` },
@@ -25,7 +27,7 @@ function lessonBlocks(day: DayOutline): ContentBlock[] {
     { id: id(3, "markdown"), type: "markdown", step: 3, markdown: day.method.map((item, index) => `${index + 1}. ${item}`).join("\n") },
     { id: id(3, "text"), type: "text", step: 3, body: `${TO_FILL} explain why each step works and the mistakes to avoid.` },
     { id: id(4, "heading"), type: "heading", step: 4, text: "Worked Example", level: 2 },
-    { id: id(4, "worked-example"), type: "worked-example", step: 4, title: day.example.title, prompt: day.example.prompt, solution: `${TO_FILL} write out the working. Result to reach: ${day.example.answer}` },
+    { id: id(4, "worked-example"), type: "worked-example", step: 4, title: day.example.title, prompt: day.example.prompt, solution, markdown: `${day.example.prompt}\n\n**Solution**\n\n${solution}` },
     { id: id(4, "callout"), type: "callout", step: 4, tone: "info", text: `**Where engineers meet this:** ${day.appliesTo}.` },
     { id: id(5, "heading"), type: "heading", step: 5, text: "Concept Check", level: 2 },
     { id: id(5, "question"), type: "question", step: 5, questionId: questionId(day) },
