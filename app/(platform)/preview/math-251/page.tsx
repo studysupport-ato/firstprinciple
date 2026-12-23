@@ -5,6 +5,9 @@ import { math251Assessments, math251Course, math251Lessons, math251Weeks } from 
 
 export const metadata: Metadata = { title: "MATH 251 preview", robots: { index: false, follow: false } };
 
+// Checked on every request, so a preview build promoted to production stays hidden too.
+export const dynamic = "force-dynamic";
+
 /**
  * Review page for the MATH 251 skeleton. It reads the content from the code, so it
  * works before anything is added to Supabase. It is never served in production.
@@ -17,6 +20,9 @@ export default function Math251PreviewPage() {
       <p className="text-sm font-semibold text-[#111111]">Preview only. Students cannot see this.</p>
       <h1 className="mt-2 font-serif text-4xl text-[#111111]">{math251Course.code}: {math251Course.title}</h1>
       <p className="mt-3 text-[#26231D]">{math251Course.description}</p>
+      <Link href="/preview/math-251/course" className="mt-4 inline-block font-semibold text-[#111111] underline">
+        See the course page as students will see it
+      </Link>
       {math251Weeks.map((week, index) => (
         <section key={week.id} className="mt-10">
           <h2 className="font-serif text-2xl text-[#111111]">Week {week.weekNumber}: {week.title}</h2>

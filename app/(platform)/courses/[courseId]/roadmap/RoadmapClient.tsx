@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { DifferentialEquationDiagram, hasDifferentialEquationDiagram } from "@/components/learning/DifferentialEquationDiagram";
 import { EducationalText } from "@/components/learning/EducationalText";
 import { AnimatedItem } from "@/components/motion/AnimatedItem";
 import { Check } from "lucide-react";
@@ -84,6 +85,8 @@ function ChapterDiagram({ title }: { title: string }) {
       </svg>
     );
   }
+
+  if (hasDifferentialEquationDiagram(t)) return <DifferentialEquationDiagram title={title} />;
 
   return (
     <svg viewBox="0 0 160 100" fill="none" className="h-full w-full opacity-60">

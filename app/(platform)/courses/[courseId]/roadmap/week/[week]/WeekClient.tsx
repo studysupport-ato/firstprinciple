@@ -19,10 +19,16 @@ import type { Lesson } from "@/lib/content/types/lesson";
  */
 const UNLOCK_ALL_LESSONS = true;
 
-export default function WeekClient({ course, week, days, preview = false }: { course: Course; week: Week; days: Lesson[]; preview?: boolean }) {
+export default function WeekClient({ course, week, days, preview = false, previewBase }: { course: Course; week: Week; days: Lesson[]; preview?: boolean; previewBase?: string }) {
   const [dayProgress, setDayProgress] = useState<Record<string, DayProgress>>({});
   const { authenticated } = useAuthSession();
   const router = useRouter();
+
+  // previewBase points links at the review pages for a course that is not in Supabase yet.
+  function lessonHref(day: Lesson) {
+    if (previewBase) return `${previewBase}/lesson/${day.id}`;
+    return `/courses/${course.id}/chapter/${day.chapterId}/lesson/${day.id}?week=${week.weekNumber}${preview ? "&preview=1" : ""}`;
+  }
 
   const [pendingHref, setPendingHref] = useState<string | null>(null);
 
@@ -106,7 +112,7 @@ export default function WeekClient({ course, week, days, preview = false }: { co
           
           {/* ── BACK LINK ── */}
           <Link
-            href={`/courses/${course.id}/roadmap`}
+            href={previewBase ? `${previewBase}/course` : `/courses/${course.id}/roadmap`}
             className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1A1814]/60 transition hover:text-[#1A1814]"
           >
             <ArrowLeft size={14} strokeWidth={2.5} />
@@ -156,8 +162,7 @@ export default function WeekClient({ course, week, days, preview = false }: { co
                     visualState = UNLOCK_ALL_LESSONS ? "next_up" : "locked";
                   }
                   
-                  const previewQuery = preview ? "&preview=1" : "";
-                  const href = `/courses/${course.id}/chapter/${day.chapterId}/lesson/${day.id}?week=${week.weekNumber}${previewQuery}`;
+                  const href = lessonHref(day);
 
                   let circleStyle = "";
                   let textStyle = "";
@@ -290,7 +295,7 @@ export default function WeekClient({ course, week, days, preview = false }: { co
                         Lesson {firstIncompleteIndex + 1}, about 25 minutes
                       </div>
                       <Link
-                        href={`/courses/${course.id}/chapter/${nextLesson.chapterId}/lesson/${nextLesson.id}?week=${week.weekNumber}${preview ? "&preview=1" : ""}`}
+                        href={lessonHref(nextLesson)}
                         className="block w-full rounded-full bg-[#8F6500] py-3.5 text-center text-[14px] font-bold text-[#F6EFDC] transition hover:brightness-110"
                       >
                         Resume lesson

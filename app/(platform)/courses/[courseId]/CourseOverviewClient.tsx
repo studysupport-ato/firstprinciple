@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { DifferentialEquationDiagram, hasDifferentialEquationDiagram } from "@/components/learning/DifferentialEquationDiagram";
 import { EducationalText } from "@/components/learning/EducationalText";
 import { AnimatedItem } from "@/components/motion/AnimatedItem";
 import { readStudentDayProgressMap } from "@/lib/student/readProgress";
@@ -103,6 +104,8 @@ function ChapterDiagram({ title }: { title: string }) {
     );
   }
 
+  if (hasDifferentialEquationDiagram(t)) return <DifferentialEquationDiagram title={title} />;
+
   // Default — simple axes
   return (
     <svg viewBox="0 0 160 100" fill="none" className="h-full w-full opacity-60">
@@ -114,7 +117,7 @@ function ChapterDiagram({ title }: { title: string }) {
   );
 }
 
-export default function CourseOverviewClient({ course, weeks, days }: { course: Course; weeks: Week[]; days: Lesson[] }) {
+export default function CourseOverviewClient({ course, weeks, days, previewBase }: { course: Course; weeks: Week[]; days: Lesson[]; previewBase?: string }) {
   const [dayProgress, setDayProgress] = useState<Record<string, DayProgress>>({});
 
   useEffect(() => {
@@ -218,7 +221,7 @@ export default function CourseOverviewClient({ course, weeks, days }: { course: 
               const weekDays = days.filter((day) => day.weekId === week.id);
               const weekCompleted = weekDays.filter((day) => dayProgress[day.id]?.status === "completed").length;
               // Opening a topic shows its list of lessons so students pick where to start.
-              const href = `/courses/${course.id}/roadmap/week/${week.weekNumber}`;
+              const href = previewBase ? `${previewBase}/topic/${week.weekNumber}` : `/courses/${course.id}/roadmap/week/${week.weekNumber}`;
 
               const comingSoon = week.comingSoon ?? false;
               const cardClass = "group relative flex min-h-[180px] flex-col overflow-hidden rounded-[18px] bg-[#1A1814] p-6 shadow-[0_2px_14px_rgba(0,0,0,0.22)]";
