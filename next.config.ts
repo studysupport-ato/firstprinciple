@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Lets the app notice a newer deployment and reload (components/UpdateChecker.tsx).
+  env: { NEXT_PUBLIC_BUILD_ID: process.env.VERCEL_GIT_COMMIT_SHA ?? "dev" },
   // PostHog reverse proxy (keeps analytics same-origin; ad blockers leave it alone).
   skipTrailingSlashRedirect: true,
   async rewrites() {

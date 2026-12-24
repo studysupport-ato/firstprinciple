@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { UpdateChecker } from "@/components/UpdateChecker";
 import { Analytics } from "@vercel/analytics/next";
 import { DM_Sans, Newsreader, Outfit } from "next/font/google";
 import "katex/dist/katex.min.css";
@@ -53,6 +54,7 @@ export default function RootLayout({
       <body className="antialiased selection:bg-[#F8DFC2] selection:text-black">
         {children}
         <Analytics />
+        <UpdateChecker />
       </body>
     </html>
   );
