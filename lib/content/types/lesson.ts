@@ -132,7 +132,7 @@ export interface QuizBlock extends BaseContentBlock {
 
 /** One line on an animated-equations board: words ("tx"), maths ("ln"), the caveat box ("cv") or the tap-to-explore panel ("ex"). */
 export interface EquationRow {
-  k: "tx" | "ln" | "cv" | "ex";
+  k: "tx" | "ln" | "cv" | "ex" | "fl";
   txt?: string;
   tex?: string;
   /** What the voice-over says while this line appears. */
@@ -141,6 +141,16 @@ export interface EquationRow {
   dim?: boolean;
   /** Draw a broken-dash partition above this line. */
   sep?: boolean;
+  /** Flip rows ("fl"): a differentiates to b; flipped, b integrates back to a + C. */
+  a?: string;
+  b?: string;
+  /** The integral written out, shown once flipped. */
+  result?: string;
+  /** Words under the row before and after the flip. */
+  note?: string;
+  note2?: string;
+  /** Voice line for the flipped (integral) side. */
+  say2?: string;
 }
 
 export interface EquationStep {

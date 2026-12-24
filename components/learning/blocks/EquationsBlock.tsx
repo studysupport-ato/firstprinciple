@@ -2,6 +2,7 @@
 
 import katex from "katex";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { FlipRow } from "./FlipRow";
 import type { EquationPick, EquationRow, EquationsBlock as EquationsBlockData } from "@/lib/content/types/lesson";
 
 // Maths animated straight onto the lesson page. Lines appear one at a time; with the voice on,
@@ -58,6 +59,7 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
   const [handPos, setHandPos] = useState<{ x: number; y: number } | null>(null);
   const [litOn, setLitOn] = useState(false);
   const [speaking, setSpeaking] = useState(-1);
+  const [flips, setFlips] = useState<Record<number, boolean>>({});
   const run = useRef(0);
   const timers = useRef<number[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -115,9 +117,12 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
     const my = run.current;
     if (current.explore) setPicked([]);
     setSpeaking(-1);
+    setFlips({});
+    const flipRows = current.rows.map((r, j) => (r.k === "fl" ? j : -1)).filter((j) => j >= 0);
     // Not playing: show the whole step at once, so everything can be read without the voice.
     if (!playing) {
       setShown(current.rows.length);
+      flipRows.forEach((j, n) => later(() => setFlips((f) => ({ ...f, [j]: true })), 1300 + n * 1800));
       if (current.cover) later(() => setLitOn(true), 500);
       else setLitOn(false);
       return clear;
@@ -135,13 +140,31 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
       }
       setShown(j + 1);
       const row = current.rows[j];
-      if (voice && audio && gestured.current && row.say) {
+      const speak = voice && audio && gestured.current;
+      const afterFlip = () => {
+        if (row.k !== "fl") return later(() => reveal(j + 1), speak ? VOICE_GAP_MS : GAP_MS);
+        later(() => {
+          if (my !== run.current) return;
+          setFlips((f) => ({ ...f, [j]: true }));
+          later(() => {
+            if (speak && row.say2) {
+              setSpeaking(j);
+              playClip(`${audio}/${step}-${j}b.mp3`, () => {
+                setSpeaking(-1);
+                later(() => reveal(j + 1), VOICE_GAP_MS);
+              });
+            } else later(() => reveal(j + 1), GAP_MS);
+          }, 1500);
+        }, 600);
+      };
+      if (speak && row.say) {
         setSpeaking(j);
         playClip(`${audio}/${step}-${j}.mp3`, () => {
           setSpeaking(-1);
-          later(() => reveal(j + 1), VOICE_GAP_MS);
+          afterFlip();
         });
-      } else later(() => reveal(j + 1), GAP_MS);
+      } else if (row.k === "fl") afterFlip();
+      else later(() => reveal(j + 1), GAP_MS);
     };
     later(() => reveal(0), start);
     return clear;
@@ -201,6 +224,12 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
     const dim = row.dim && j < shown - 1;
     const cls = `eqa-row eqa-${row.k}${on ? " eqa-on" : ""}${dim && playing ? " eqa-dim" : ""}${row.sep ? " eqa-sep" : ""}${speaking === j ? " eqa-speak" : ""}`;
     if (row.k === "ln") return <div key={j} className={cls} dangerouslySetInnerHTML={{ __html: rowsHtml[j] }} />;
+    if (row.k === "fl" && row.a && row.b)
+      return (
+        <div key={`${step}-${j}`} className={cls}>
+          <FlipRow a={row.a} b={row.b} result={row.result} note={row.note} note2={row.note2} flipped={Boolean(flips[j])} onFlip={(to) => setFlips((f) => ({ ...f, [j]: to }))} />
+        </div>
+      );
     if (row.k === "tx") return <div key={j} className={cls} dangerouslySetInnerHTML={{ __html: row.txt ?? "" }} />;
     if (row.k === "cv" && caveat)
       return (

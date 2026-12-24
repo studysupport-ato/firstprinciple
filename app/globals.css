@@ -434,3 +434,20 @@ input, textarea, select, [contenteditable="true"] { caret-color: auto; }
 @media (prefers-reduced-motion: reduce) { .eqa *, .eqa *::before, .eqa *::after { animation: none !important; transition: none !important; } }
 .eqa .eqa-speak { background: color-mix(in srgb, var(--eqa-amber) 28%, transparent); border-radius: 10px; }
 .eqa .eqa-help { text-align: center; font: 14px/1.4 system-ui, -apple-system, sans-serif; color: var(--eqa-soft) !important; margin: 10px 0 0; }
+.eqa .eqa-flip { width: 100%; max-width: 560px; text-align: center; }
+.eqa .eqa-fstage { position: relative; height: 110px; font-size: clamp(20px, 5.6vw, 30px); }
+.eqa .eqa-meas { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: .5em; visibility: hidden; pointer-events: none; }
+.eqa .eqa-fit { position: absolute; top: 50%; left: 0; white-space: nowrap; will-change: transform; transition: opacity .4s ease; }
+.eqa .eqa-far { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; color: var(--eqa-ink) !important; }
+.eqa .eqa-far small { font-size: .62em; font-style: italic; margin-bottom: 2px; color: inherit !important; }
+.eqa .eqa-far svg { width: 3.2em; height: .6em; overflow: visible; }
+.eqa .eqa-far path { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.eqa .eqa-far.eqa-fi { color: var(--eqa-coral) !important; }
+.eqa .eqa-fres { font-size: clamp(18px, 5vw, 26px); opacity: 0; transform: translateY(8px); transition: opacity .6s ease, transform .6s ease; min-height: 2.6em; }
+.eqa .eqa-fres.eqa-on { opacity: 1; transform: none; }
+.eqa .eqa-fnote { font-size: 17px; margin: 2px 0 10px; min-height: 2.4em; }
+.eqa .eqa-seg { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--eqa-dot); border-radius: 999px; padding: 3px; background: var(--eqa-card); }
+.eqa .eqa-seg button { border: 0; min-height: 40px; border-radius: 999px; padding: 0 14px; font: 600 14px system-ui, -apple-system, sans-serif; background: transparent; color: var(--eqa-ink) !important; cursor: pointer; }
+.eqa .eqa-seg button[aria-pressed="true"] { background: var(--eqa-ink); color: var(--eqa-card) !important; }
+.eqa .eqa-seg span { color: var(--eqa-soft) !important; padding: 0 4px; }
+.eqa .eqa-fl { width: 100%; display: flex; justify-content: center; }
