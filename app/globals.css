@@ -393,7 +393,7 @@ input, textarea, select, [contenteditable="true"] { caret-color: auto; }
 .eqa .eqa-grid .eqa-tap { cursor: pointer; }
 .eqa .eqa-hand { position: absolute; left: 0; top: 0; width: 64px; height: 72px; pointer-events: none; transition: transform .8s cubic-bezier(.3,.8,.3,1), opacity .4s ease; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
 .eqa .eqa-stage { min-height: 280px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; }
-.eqa .eqa-row { opacity: 0; transform: translateY(10px); transition: opacity .6s ease, transform .6s ease; max-width: 100%; }
+.eqa .eqa-row { opacity: .28; transition: opacity .6s ease; max-width: 100%; }
 .eqa .eqa-row.eqa-on { opacity: 1; transform: none; }
 .eqa .eqa-row.eqa-dim { opacity: .38; }
 .eqa .eqa-ln { font-size: clamp(17px, 4.5vw, 28px); text-align: center; overflow-x: auto; padding: 4px; }
