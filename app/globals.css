@@ -393,7 +393,7 @@ input, textarea, select, [contenteditable="true"] { caret-color: auto; }
 .eqa .eqa-grid .eqa-tap { cursor: pointer; }
 .eqa .eqa-hand { position: absolute; left: 0; top: 0; width: 64px; height: 72px; pointer-events: none; transition: transform .8s cubic-bezier(.3,.8,.3,1), opacity .4s ease; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
 .eqa .eqa-stage { min-height: 280px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; }
-.eqa .eqa-row { opacity: .28; transition: opacity .6s ease; max-width: 100%; }
+.eqa .eqa-row { opacity: 1; transition: background .4s ease; max-width: 100%; }
 .eqa .eqa-row.eqa-on { opacity: 1; transform: none; }
 .eqa .eqa-row.eqa-dim { opacity: .38; }
 .eqa .eqa-ln { font-size: clamp(17px, 4.5vw, 28px); text-align: center; overflow-x: auto; padding: 4px; }
@@ -451,3 +451,12 @@ input, textarea, select, [contenteditable="true"] { caret-color: auto; }
 .eqa .eqa-seg button[aria-pressed="true"] { background: var(--eqa-ink); color: var(--eqa-card) !important; }
 .eqa .eqa-seg span { color: var(--eqa-soft) !important; padding: 0 4px; }
 .eqa .eqa-fl { width: 100%; display: flex; justify-content: center; }
+
+.eqa .eqa-pr { width: 100%; display: flex; justify-content: center; }
+.eqa .eqa-proc { width: 100%; max-width: 520px; text-align: center; }
+.eqa .eqa-pline { opacity: 0; transform: translateY(8px); transition: opacity .5s ease, transform .5s ease; }
+.eqa .eqa-pline.eqa-on { opacity: 1; transform: none; }
+.eqa .eqa-pline.eqa-pnew .eqa-eq { background: color-mix(in srgb, var(--eqa-amber) 30%, transparent); border-radius: 10px; }
+.eqa .eqa-pwhy { font: italic 15px/1.3 Georgia, serif; color: var(--eqa-soft) !important; margin: 2px 0; }
+.eqa .eqa-pwhy span { color: var(--eqa-soft) !important; font-style: normal; margin-right: 4px; }
+.eqa .eqa-replay { margin-top: 6px; font: 600 14px system-ui, sans-serif; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--eqa-dot); background: transparent; color: var(--eqa-ink) !important; cursor: pointer; }

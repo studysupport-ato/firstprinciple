@@ -132,7 +132,7 @@ export interface QuizBlock extends BaseContentBlock {
 
 /** One line on an animated-equations board: words ("tx"), maths ("ln"), the caveat box ("cv") or the tap-to-explore panel ("ex"). */
 export interface EquationRow {
-  k: "tx" | "ln" | "cv" | "ex" | "fl";
+  k: "tx" | "ln" | "cv" | "ex" | "fl" | "pr";
   txt?: string;
   tex?: string;
   /** What the voice-over says while this line appears. */
@@ -151,6 +151,8 @@ export interface EquationRow {
   note2?: string;
   /** Voice line for the flipped (integral) side. */
   say2?: string;
+  /** Procedure rows ("pr"): the working, one line at a time, each with the reason for the move. */
+  lines?: { tex: string; why?: string }[];
 }
 
 export interface EquationStep {

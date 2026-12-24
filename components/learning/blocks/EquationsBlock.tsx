@@ -3,6 +3,7 @@
 import katex from "katex";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FlipRow } from "./FlipRow";
+import { ProcedureRow } from "./ProcedureRow";
 import type { EquationPick, EquationRow, EquationsBlock as EquationsBlockData } from "@/lib/content/types/lesson";
 
 // Maths animated straight onto the lesson page. Lines appear one at a time; with the voice on,
@@ -83,7 +84,7 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
   };
 
   const playClip = useCallback(
-    (src: string, done: () => void) => {
+    (src: string, done: () => void, cap = 8000) => {
       let finished = false;
       const end = () => {
         if (!finished) {
@@ -103,7 +104,7 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
         };
         const p = el.play();
         if (p && typeof p.catch === "function") p.catch(end);
-        later(end, 12000);
+        later(end, cap);
       } catch {
         end();
       }
@@ -152,7 +153,7 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
               playClip(`${audio}/${step}-${j}b.mp3`, () => {
                 setSpeaking(-1);
                 later(() => reveal(j + 1), VOICE_GAP_MS);
-              });
+              }, 2500 + row.say2.split(" ").length * 520);
             } else later(() => reveal(j + 1), GAP_MS);
           }, 1500);
         }, 600);
@@ -162,7 +163,7 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
         playClip(`${audio}/${step}-${j}.mp3`, () => {
           setSpeaking(-1);
           afterFlip();
-        });
+        }, 2500 + row.say.split(" ").length * 520);
       } else if (row.k === "fl") afterFlip();
       else later(() => reveal(j + 1), GAP_MS);
     };
@@ -228,6 +229,12 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
       return (
         <div key={`${step}-${j}`} className={cls}>
           <FlipRow a={row.a} b={row.b} result={row.result} note={row.note} note2={row.note2} flipped={Boolean(flips[j])} onFlip={(to) => setFlips((f) => ({ ...f, [j]: to }))} />
+        </div>
+      );
+    if (row.k === "pr" && row.lines)
+      return (
+        <div key={`${step}-${j}`} className={cls}>
+          <ProcedureRow lines={row.lines} run={playing ? (j < shown ? 1 : 0) : 0} />
         </div>
       );
     if (row.k === "tx") return <div key={j} className={cls} dangerouslySetInnerHTML={{ __html: row.txt ?? "" }} />;
