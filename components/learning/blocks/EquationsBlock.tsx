@@ -57,6 +57,7 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
   const [picked, setPicked] = useState<string[]>([]);
   const [handPos, setHandPos] = useState<{ x: number; y: number } | null>(null);
   const [litOn, setLitOn] = useState(false);
+  const [speaking, setSpeaking] = useState(-1);
   const run = useRef(0);
   const timers = useRef<number[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -112,9 +113,17 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
   useEffect(() => {
     clear();
     const my = run.current;
+    if (current.explore) setPicked([]);
+    setSpeaking(-1);
+    // Not playing: show the whole step at once, so everything can be read without the voice.
+    if (!playing) {
+      setShown(current.rows.length);
+      if (current.cover) later(() => setLitOn(true), 500);
+      else setLitOn(false);
+      return clear;
+    }
     setShown(0);
     setLitOn(false);
-    if (current.explore) setPicked([]);
     const start = current.cover ? 1100 : 150;
     if (current.cover) later(() => setLitOn(true), 800);
     const total = current.rows.length;
@@ -126,8 +135,13 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
       }
       setShown(j + 1);
       const row = current.rows[j];
-      if (voice && audio && gestured.current && row.say) playClip(`${audio}/${step}-${j}.mp3`, () => later(() => reveal(j + 1), VOICE_GAP_MS));
-      else later(() => reveal(j + 1), GAP_MS);
+      if (voice && audio && gestured.current && row.say) {
+        setSpeaking(j);
+        playClip(`${audio}/${step}-${j}.mp3`, () => {
+          setSpeaking(-1);
+          later(() => reveal(j + 1), VOICE_GAP_MS);
+        });
+      } else later(() => reveal(j + 1), GAP_MS);
     };
     later(() => reveal(0), start);
     return clear;
@@ -162,7 +176,7 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
       clear();
       return;
     }
-    if (step === steps.length - 1) setStep(0);
+    if (step === steps.length - 1 && shown >= current.rows.length && !current.explore) setStep(0);
     setPlaying(true);
   };
 
@@ -185,7 +199,7 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
   const renderRow = (row: EquationRow, j: number) => {
     const on = j < shown;
     const dim = row.dim && j < shown - 1;
-    const cls = `eqa-row eqa-${row.k}${on ? " eqa-on" : ""}${dim ? " eqa-dim" : ""}${row.sep ? " eqa-sep" : ""}`;
+    const cls = `eqa-row eqa-${row.k}${on ? " eqa-on" : ""}${dim && playing ? " eqa-dim" : ""}${row.sep ? " eqa-sep" : ""}${speaking === j ? " eqa-speak" : ""}`;
     if (row.k === "ln") return <div key={j} className={cls} dangerouslySetInnerHTML={{ __html: rowsHtml[j] }} />;
     if (row.k === "tx") return <div key={j} className={cls} dangerouslySetInnerHTML={{ __html: row.txt ?? "" }} />;
     if (row.k === "cv" && caveat)
@@ -280,6 +294,7 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
           </button>
         )}
       </div>
+      <p className="eqa-help">{playing ? "Playing with voice. Pause shows the whole step." : "Everything for this step is shown. Press Play to hear it explained line by line."}</p>
       <p className="eqa-count">
         STEP {step + 1} OF {steps.length}
       </p>

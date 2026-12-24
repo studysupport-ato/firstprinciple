@@ -432,3 +432,5 @@ input, textarea, select, [contenteditable="true"] { caret-color: auto; }
 .eqa .eqa-ctl button:disabled { opacity: .4; cursor: default; }
 .eqa .eqa-count { font: 600 13px/1 system-ui, sans-serif; color: var(--eqa-soft) !important; letter-spacing: .06em; text-align: center; margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .eqa *, .eqa *::before, .eqa *::after { animation: none !important; transition: none !important; } }
+.eqa .eqa-speak { background: color-mix(in srgb, var(--eqa-amber) 28%, transparent); border-radius: 10px; }
+.eqa .eqa-help { text-align: center; font: 14px/1.4 system-ui, -apple-system, sans-serif; color: var(--eqa-soft) !important; margin: 10px 0 0; }
