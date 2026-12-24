@@ -25,25 +25,14 @@ import { runPushDeliveryWorker } from "@/lib/push/dispatch";
 export const maxDuration = 60; // Vercel Functions: max execution time in seconds
 export const dynamic = "force-dynamic";
 
-function getWorkerSecret(): string | null {
-  return process.env.PUSH_WORKER_SECRET?.trim() || process.env.CRON_SECRET?.trim() || null;
+function getWorkerSecrets(): string[] {
+  // Accept either secret: Vercel Cron sends CRON_SECRET; other schedulers may send PUSH_WORKER_SECRET.
+  return [process.env.PUSH_WORKER_SECRET?.trim(), process.env.CRON_SECRET?.trim()].filter(
+    (value): value is string => Boolean(value),
+  );
 }
 
-function verifyWorkerAuthorization(request: NextRequest): boolean {
-  const secret = getWorkerSecret();
-  if (!secret) {
-    // If no secret is configured, refuse all requests.
-    // This is fail-closed: an unprotected worker endpoint is a security risk.
-    console.error("[push-worker] PUSH_WORKER_SECRET is not configured. Refusing request.");
-    return false;
-  }
-
-  const authHeader = request.headers.get("authorization") ?? "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : null;
-
-  if (!token) return false;
-
-  // Constant-time comparison to prevent timing attacks.
+function constantTimeEquals(token: string, secret: string): boolean {
   if (token.length !== secret.length) return false;
   let mismatch = 0;
   for (let i = 0; i < token.length; i++) {
@@ -52,7 +41,26 @@ function verifyWorkerAuthorization(request: NextRequest): boolean {
   return mismatch === 0;
 }
 
-export async function POST(request: NextRequest): Promise<NextResponse> {
+function verifyWorkerAuthorization(request: NextRequest): boolean {
+  const secrets = getWorkerSecrets();
+  if (secrets.length === 0) {
+    // If no secret is configured, refuse all requests.
+    // This is fail-closed: an unprotected worker endpoint is a security risk.
+    console.error("[push-worker] PUSH_WORKER_SECRET / CRON_SECRET is not configured. Refusing request.");
+    return false;
+  }
+
+  const authHeader = request.headers.get("authorization") ?? "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : null;
+  if (!token) return false;
+
+  // Constant-time comparison against each configured secret.
+  let ok = false;
+  for (const secret of secrets) ok = constantTimeEquals(token, secret) || ok;
+  return ok;
+}
+
+async function handleWorkerRequest(request: NextRequest): Promise<NextResponse> {
   if (!verifyWorkerAuthorization(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -80,7 +88,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
 }
 
-// Reject all other HTTP methods explicitly.
-export async function GET(): Promise<NextResponse> {
-  return NextResponse.json({ error: "Method not allowed" }, { status: 405 });
+export async function POST(request: NextRequest): Promise<NextResponse> {
+  return handleWorkerRequest(request);
+}
+
+// Vercel Cron calls the path with GET and an Authorization: Bearer <CRON_SECRET> header.
+export async function GET(request: NextRequest): Promise<NextResponse> {
+  return handleWorkerRequest(request);
 }
