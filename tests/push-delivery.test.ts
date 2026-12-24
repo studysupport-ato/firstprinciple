@@ -90,7 +90,7 @@ describe("atomic announcement + outbox persistence", () => {
   );
 
   it("uses the atomic RPC instead of a bare insert", () => {
-    assert.match(actionsCode, /rpc[\s\S]*["']create_announcement_with_push_job["']/);
+    assert.match(actionsCode, /rpc[\s\S]*["']create_announcement_with_push_job(_v2)?["']/);
     // Must NOT directly insert into announcements table (that would bypass atomicity)
     assert.doesNotMatch(actionsCode, /\.from\(\s*[\"']announcements[\"']\s*\)\s*\.insert\(/);
   });

@@ -1,9 +1,14 @@
 export const ANNOUNCEMENT_TITLE_MAX_LENGTH = 120;
 export const ANNOUNCEMENT_MESSAGE_MAX_LENGTH = 2000;
 
+export const ANNOUNCEMENT_AUDIENCES = ["all", "admin_phones"] as const;
+export type AnnouncementAudience = (typeof ANNOUNCEMENT_AUDIENCES)[number];
+
 export type AnnouncementContent = {
   title: string;
   message: string;
+  audience: AnnouncementAudience;
+  linkPath: string | null;
 };
 
 export type AnnouncementValidationResult =
@@ -33,5 +38,15 @@ export function validateAnnouncementContent(input: unknown): AnnouncementValidat
     return { ok: false, error: `Message must be ${ANNOUNCEMENT_MESSAGE_MAX_LENGTH} characters or fewer.` };
   }
 
-  return { ok: true, data: { title, message } };
+  const audience: AnnouncementAudience = content.audience === "admin_phones" ? "admin_phones" : "all";
+  let linkPath: string | null = null;
+  if (typeof content.linkPath === "string" && content.linkPath.trim()) {
+    const raw = content.linkPath.trim();
+    if (!/^\/[A-Za-z0-9/_?=&.-]*$/.test(raw) || raw.length > 200 || raw.startsWith("//")) {
+      return { ok: false, error: "The tap link must be a page on this site, starting with /, for example /courses/math-251." };
+    }
+    linkPath = raw;
+  }
+
+  return { ok: true, data: { title, message, audience, linkPath } };
 }

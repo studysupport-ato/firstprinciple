@@ -30,8 +30,16 @@ describe("announcement content validation", () => {
   it("trims valid content before persistence", () => {
     assert.deepEqual(validateAnnouncementContent({ title: "  Update  ", message: "  New material is live.  " }), {
       ok: true,
-      data: { title: "Update", message: "New material is live." },
+      data: { title: "Update", message: "New material is live.", audience: "all", linkPath: null },
     });
+  });
+
+  it("accepts the admin-phones audience and a same-site tap link, and rejects outside links", () => {
+    const ok = validateAnnouncementContent({ title: "Hi", message: "Body", audience: "admin_phones", linkPath: " /courses/math-251 " });
+    assert.deepEqual(ok, { ok: true, data: { title: "Hi", message: "Body", audience: "admin_phones", linkPath: "/courses/math-251" } });
+    assert.equal(validateAnnouncementContent({ title: "Hi", message: "Body", audience: "everyone-else" }).ok && (validateAnnouncementContent({ title: "Hi", message: "Body", audience: "everyone-else" }) as { data: { audience: string } }).data.audience, "all");
+    assert.equal(validateAnnouncementContent({ title: "Hi", message: "Body", linkPath: "https://evil.example" }).ok, false);
+    assert.equal(validateAnnouncementContent({ title: "Hi", message: "Body", linkPath: "//evil.example" }).ok, false);
   });
 
   it("rejects missing, blank, and over-limit content", () => {

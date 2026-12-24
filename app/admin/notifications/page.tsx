@@ -19,6 +19,8 @@ import {
 export default function AdminNotificationsPage() {
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
+  const [audience, setAudience] = useState<"all" | "admin_phones">("all");
+  const [linkPath, setLinkPath] = useState("");
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
@@ -82,7 +84,7 @@ export default function AdminNotificationsPage() {
     setSending(true);
 
     try {
-      const result = await sendAnnouncementAction({ title, message });
+      const result = await sendAnnouncementAction({ title, message, audience, linkPath });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -91,9 +93,10 @@ export default function AdminNotificationsPage() {
       setAnnouncements((current) => [result.data, ...current].slice(0, 25));
       setTitle("");
       setMessage("");
+      setLinkPath("");
 
       if (result.data.pushQueued) {
-        setNotice("Announcement sent. Push notifications queued for subscribed students.");
+        setNotice(audience === "admin_phones" ? "Sent to admin phones only." : "Announcement sent. Push notifications queued for subscribed students.");
       } else if (result.data.pushEnqueueError) {
         setNotice(
           `Announcement sent, but push delivery could not be queued: ${result.data.pushEnqueueError} — students with the bell will still see it.`,
@@ -165,6 +168,30 @@ export default function AdminNotificationsPage() {
             {message.length}/{ANNOUNCEMENT_MESSAGE_MAX_LENGTH}
           </div>
         </div>
+
+        <fieldset className="mt-5">
+          <legend className="text-sm font-semibold text-[#111111]">Send to</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {([["all", "All students"], ["admin_phones", "Admin phones only"]] as const).map(([value, label]) => (
+              <label key={value} className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm ${audience === value ? "border-[#111111] bg-[#111111] text-white" : "border-[#E5E5E5] text-[#111111]"}`}>
+                <input type="radio" name="announcement-audience" value={value} checked={audience === value} onChange={() => setAudience(value)} className="sr-only" />
+                {label}
+              </label>
+            ))}
+          </div>
+          {audience === "admin_phones" ? <p className="mt-2 text-xs text-[#666666]">Only phones signed in to an admin account get the push, and only admins see it in the app.</p> : null}
+        </fieldset>
+
+        <label className="mt-5 block text-sm font-semibold text-[#111111]" htmlFor="announcement-link">
+          Tap opens (optional)
+        </label>
+        <input
+          id="announcement-link"
+          value={linkPath}
+          onChange={(event) => setLinkPath(event.target.value)}
+          className="mt-2 w-full rounded-xl border border-[#E5E5E5] px-4 py-3 text-base outline-none focus:border-[#111111]"
+          placeholder="/courses/math-251 (leave empty for the dashboard)"
+        />
 
         {error ? <p role="alert" className="mt-4 text-sm font-medium text-[#B42318]">{error}</p> : null}
         {notice ? <p role="status" className="mt-4 text-sm font-medium text-[#16794A]">{notice}</p> : null}

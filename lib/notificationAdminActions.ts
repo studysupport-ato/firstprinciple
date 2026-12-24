@@ -79,12 +79,14 @@ export async function sendAnnouncementAction(
     // Use the atomic RPC that inserts announcement + push delivery job in one transaction.
     // If push is not configured, we pass p_enqueue_push=false to skip the job insert.
     const { data, error } = await (createSupabaseAdminClient().rpc as any)(
-      "create_announcement_with_push_job",
+      "create_announcement_with_push_job_v2",
       {
         p_title: validated.data.title,
         p_message: validated.data.message,
         p_sender_id: senderId,
         p_enqueue_push: pushConfigured,
+        p_audience: validated.data.audience,
+        p_link_path: validated.data.linkPath,
       },
     ).abortSignal(announcementRequestSignal());
 

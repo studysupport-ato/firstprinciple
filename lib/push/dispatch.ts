@@ -207,6 +207,31 @@ export function buildPushPayload(
   });
 }
 
+/** Phones (not desktops) signed in to an admin account. Used for audience "admin_phones". */
+const PHONE_USER_AGENT = /iPhone|iPad|iPod|Android|Mobile/i;
+
+async function loadAdminPhoneSubscriptions(): Promise<Array<{ id: string; endpoint: string; p256dh: string; auth: string }>> {
+  const admin = createSupabaseAdminClient();
+  const { data: adminRows } = await admin.from("admin_users").select("user_id").eq("role", "admin");
+  const adminUserIds = ((adminRows ?? []) as Array<{ user_id: string }>).map((row) => row.user_id);
+  if (adminUserIds.length === 0) return [];
+
+  const { data: studentRows } = await admin.from("students").select("id").in("auth_user_id", adminUserIds);
+  const studentIds = ((studentRows ?? []) as Array<{ id: string }>).map((row) => String(row.id));
+  if (studentIds.length === 0) return [];
+
+  const { data: subscriptionRows } = await admin
+    .from("student_push_subscriptions")
+    .select("id,endpoint,p256dh,auth,user_agent")
+    .eq("status", "active")
+    .in("student_id", studentIds)
+    .limit(50);
+
+  return ((subscriptionRows ?? []) as Array<{ id: string; endpoint: string; p256dh: string; auth: string; user_agent: string | null }>)
+    .filter((row) => PHONE_USER_AGENT.test(row.user_agent ?? ""))
+    .map(({ id, endpoint, p256dh, auth }) => ({ id, endpoint, p256dh, auth }));
+}
+
 // ─── Process one job ──────────────────────────────────────────────────────────
 
 async function processJob(
@@ -218,11 +243,13 @@ async function processJob(
   // Load the announcement (may have been deleted; handle gracefully).
   const { data: announcementRows } = await admin
     .from("announcements")
-    .select("id,title,message")
+    .select("id,title,message,audience,link_path")
     .eq("id", job.announcement_id)
     .limit(1);
 
-  const announcement = announcementRows?.[0] as { id: string; title: string; message: string } | undefined;
+  const announcement = announcementRows?.[0] as
+    | { id: string; title: string; message: string; audience?: string | null; link_path?: string | null }
+    | undefined;
 
   // If announcement was deleted, mark completed with zero sends.
   if (!announcement) {
@@ -240,20 +267,15 @@ async function processJob(
   }
 
   // Load active subscriptions in batches (bounded).
-  const { data: subscriptionRows } = await admin
-    .from("student_push_subscriptions")
-    .select("id,endpoint,p256dh,auth")
-    .eq("status", "active")
-    .limit(1000);
+  const subscriptions = announcement.audience === "admin_phones"
+    ? await loadAdminPhoneSubscriptions()
+    : (((await admin
+        .from("student_push_subscriptions")
+        .select("id,endpoint,p256dh,auth")
+        .eq("status", "active")
+        .limit(1000)).data ?? []) as Array<{ id: string; endpoint: string; p256dh: string; auth: string }>);
 
-  const subscriptions = (subscriptionRows ?? []) as Array<{
-    id: string;
-    endpoint: string;
-    p256dh: string;
-    auth: string;
-  }>;
-
-  const payload = buildPushPayload(announcement.title, announcement.message, "/dashboard");
+  const payload = buildPushPayload(announcement.title, announcement.message, announcement.link_path || "/dashboard");
 
   let succeeded = 0;
   let failed = 0;
