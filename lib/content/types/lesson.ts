@@ -12,7 +12,8 @@ export type ContentBlockType =
   | "visualizer"
   | "question"
   | "markdown"
-  | "quiz";
+  | "quiz"
+  | "equations";
 
 interface BaseContentBlock {
   id: string;
@@ -129,6 +130,53 @@ export interface QuizBlock extends BaseContentBlock {
   questions: QuizQuestion[];
 }
 
+/** One line on an animated-equations board: words ("tx"), maths ("ln"), the caveat box ("cv") or the tap-to-explore panel ("ex"). */
+export interface EquationRow {
+  k: "tx" | "ln" | "cv" | "ex";
+  txt?: string;
+  tex?: string;
+  /** What the voice-over says while this line appears. */
+  say?: string;
+  /** Fade this line back once the next one arrives. */
+  dim?: boolean;
+  /** Draw a broken-dash partition above this line. */
+  sep?: boolean;
+}
+
+export interface EquationStep {
+  /** [row, column] of the grid cell the hand covers. */
+  cover?: [number, number];
+  /** Grid cells ("row-col") that light up as the two that multiply. */
+  lit?: string[];
+  /** Students tap grid cells to see results. */
+  explore?: boolean;
+  rows: EquationRow[];
+}
+
+export interface EquationPick {
+  title: string;
+  derivative?: string;
+  derivativeNote?: string;
+  integral?: string;
+  integralNote?: string;
+  ok?: string;
+}
+
+/** Maths animated straight onto the lesson page: lines appear one by one, with an optional grid, hand and voice-over. */
+export interface EquationsBlock extends BaseContentBlock {
+  type: "equations";
+  title?: string;
+  intro?: string;
+  grid?: { rows: { label: string; co?: boolean; cells: string[] }[] };
+  steps: EquationStep[];
+  /** Keyed by the picked cell names, sorted and joined with commas, e.g. "sec,sec". */
+  picks?: Record<string, EquationPick>;
+  pickFallback?: EquationPick;
+  caveat?: { yes: string[]; no: string[] };
+  /** Folder of voice clips, named "<step>-<row>.mp3". */
+  audio?: string;
+}
+
 export type ContentBlock =
   | TextBlock
   | MathBlock
@@ -141,7 +189,8 @@ export type ContentBlock =
   | VisualizerBlock
   | QuestionBlock
   | MarkdownBlock
-  | QuizBlock;
+  | QuizBlock
+  | EquationsBlock;
 
 export interface Lesson {
   /** Internal content record representing a canonical Course -> Week -> Day. */

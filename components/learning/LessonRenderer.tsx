@@ -15,6 +15,7 @@ import { QuestionBlock } from "./blocks/QuestionBlock";
 import { TextBlock } from "./blocks/TextBlock";
 import { WorkedExampleBlock } from "./blocks/WorkedExampleBlock";
 import { QuizBlock } from "./blocks/QuizBlock";
+import { EquationsBlock } from "./blocks/EquationsBlock";
 import { isBoardSource, isCanvasSource, VisualizerBlock } from "./blocks/VisualizerBlock";
 
 export function renderBlock(block: ContentBlock, assetsById?: Record<string, Asset>, questionsById?: Record<string, Question>) {
@@ -43,6 +44,8 @@ export function renderBlock(block: ContentBlock, assetsById?: Record<string, Ass
       return <MarkdownBlock {...block} />;
     case "quiz":
       return <QuizBlock {...block} />;
+    case "equations":
+      return <EquationsBlock {...block} />;
     default:
       return <div className="font-sans text-xs text-[#999999]">Unsupported content block.</div>;
   }

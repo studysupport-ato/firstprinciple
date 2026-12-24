@@ -575,6 +575,10 @@ export function validateBlock(block: ContentBlock): string[] {
         if (!question.explanation || !question.explanation.trim()) errors.push(`${label} needs an explanation.`);
       });
       break;
+    case "equations":
+      if (!Array.isArray(block.steps) || block.steps.length === 0) errors.push("Equations block needs at least one step.");
+      else if (block.steps.some((step) => !step || !Array.isArray(step.rows))) errors.push("Every equations step needs a list of rows.");
+      break;
     default:
       errors.push("Unsupported block type.");
   }

@@ -1,0 +1,288 @@
+"use client";
+
+import katex from "katex";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { EquationPick, EquationRow, EquationsBlock as EquationsBlockData } from "@/lib/content/types/lesson";
+
+// Maths animated straight onto the lesson page. Lines appear one at a time; with the voice on,
+// each line waits for its clip to finish. An optional grid shows a hand covering one cell while
+// two others light up, and an "explore" step lets students tap cells to see results.
+
+const katexOptions = {
+  displayMode: true,
+  throwOnError: false,
+  strict: false as const,
+  trust: (context: { command: string }) => context.command === "\\htmlClass",
+};
+
+function renderTex(tex: string, display = true) {
+  try {
+    return katex.renderToString(tex, { ...katexOptions, displayMode: display });
+  } catch {
+    return tex;
+  }
+}
+
+const GAP_MS = 900;
+const VOICE_GAP_MS = 350;
+
+function PickPanel({ names, picks, fallback }: { names: string[]; picks?: Record<string, EquationPick>; fallback?: EquationPick }) {
+  if (names.length === 0) return <p className="eqa-hint">Nothing picked yet.</p>;
+  const pick = picks?.[[...names].sort().join(",")] ?? fallback;
+  if (!pick) return null;
+  return (
+    <div className="eqa-pop">
+      <div className="eqa-pk">{names.length === 1 ? "You picked" : "You multiplied"}</div>
+      <div className="eqa-eq eqa-big" dangerouslySetInnerHTML={{ __html: renderTex(pick.title) }} />
+      <div className="eqa-part">
+        <h4>Derivative</h4>
+        {pick.derivative && <div className="eqa-eq" dangerouslySetInnerHTML={{ __html: renderTex(pick.derivative) }} />}
+        {pick.derivativeNote && <p className="eqa-no">{pick.derivativeNote}</p>}
+      </div>
+      <div className="eqa-part">
+        <h4>Integral</h4>
+        {pick.integral && <div className="eqa-eq" dangerouslySetInnerHTML={{ __html: renderTex(pick.integral) }} />}
+        {pick.integralNote && <p className="eqa-no">{pick.integralNote}</p>}
+        {pick.ok && <p className="eqa-ok">{pick.ok}</p>}
+      </div>
+    </div>
+  );
+}
+
+export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback, caveat, audio }: EquationsBlockData) {
+  const [step, setStep] = useState(0);
+  const [shown, setShown] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [voice, setVoice] = useState(Boolean(audio));
+  const [picked, setPicked] = useState<string[]>([]);
+  const [handPos, setHandPos] = useState<{ x: number; y: number } | null>(null);
+  const [litOn, setLitOn] = useState(false);
+  const run = useRef(0);
+  const timers = useRef<number[]>([]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const gestured = useRef(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const cellRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const current = steps[step];
+
+  const clear = useCallback(() => {
+    timers.current.forEach((id) => window.clearTimeout(id));
+    timers.current = [];
+    run.current += 1;
+    try {
+      audioRef.current?.pause();
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const later = (fn: () => void, ms: number) => {
+    timers.current.push(window.setTimeout(fn, ms));
+  };
+
+  const playClip = useCallback(
+    (src: string, done: () => void) => {
+      let finished = false;
+      const end = () => {
+        if (!finished) {
+          finished = true;
+          done();
+        }
+      };
+      try {
+        const el = audioRef.current ?? new Audio();
+        audioRef.current = el;
+        el.pause();
+        el.src = src;
+        el.onended = end;
+        el.onerror = end;
+        el.onloadedmetadata = () => {
+          if (Number.isFinite(el.duration)) later(end, el.duration * 1000 + 1200);
+        };
+        const p = el.play();
+        if (p && typeof p.catch === "function") p.catch(end);
+        later(end, 12000);
+      } catch {
+        end();
+      }
+    },
+    [],
+  );
+
+  // Reveal the current step's rows one by one.
+  useEffect(() => {
+    clear();
+    const my = run.current;
+    setShown(0);
+    setLitOn(false);
+    if (current.explore) setPicked([]);
+    const start = current.cover ? 1100 : 150;
+    if (current.cover) later(() => setLitOn(true), 800);
+    const total = current.rows.length;
+    const reveal = (j: number) => {
+      if (my !== run.current) return;
+      if (j >= total) {
+        if (playing) later(() => (step < steps.length - 1 ? setStep(step + 1) : setPlaying(false)), 1400);
+        return;
+      }
+      setShown(j + 1);
+      const row = current.rows[j];
+      if (voice && audio && gestured.current && row.say) playClip(`${audio}/${step}-${j}.mp3`, () => later(() => reveal(j + 1), VOICE_GAP_MS));
+      else later(() => reveal(j + 1), GAP_MS);
+    };
+    later(() => reveal(0), start);
+    return clear;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, playing, voice]);
+
+  // Move the hand over the covered cell.
+  useLayoutEffect(() => {
+    const place = () => {
+      if (!current.cover || !wrapRef.current) return setHandPos(null);
+      const cell = cellRefs.current[`${current.cover[0]}-${current.cover[1]}`];
+      if (!cell) return setHandPos(null);
+      const w = wrapRef.current.getBoundingClientRect();
+      const b = cell.getBoundingClientRect();
+      setHandPos({ x: b.left - w.left + b.width / 2 - 32, y: b.top - w.top + b.height / 2 - 30 });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [current]);
+
+  const go = (to: number) => {
+    gestured.current = true;
+    setPlaying(false);
+    setStep(Math.max(0, Math.min(steps.length - 1, to)));
+  };
+
+  const onPlay = () => {
+    gestured.current = true;
+    if (playing) {
+      setPlaying(false);
+      clear();
+      return;
+    }
+    if (step === steps.length - 1) setStep(0);
+    setPlaying(true);
+  };
+
+  const tapCell = (key: string) => {
+    if (!current.explore) return;
+    setPicked((prev) => {
+      if (prev.includes(key)) return prev.filter((k) => k !== key);
+      const next = [...prev, key];
+      return next.length > 2 ? next.slice(1) : next;
+    });
+  };
+
+  const cellName = (key: string) => {
+    const [r, c] = key.split("-").map(Number);
+    return grid?.rows[r]?.cells[c] ?? "";
+  };
+
+  const rowsHtml = useMemo(() => current.rows.map((row) => (row.k === "ln" && row.tex ? renderTex(row.tex) : "")), [current]);
+
+  const renderRow = (row: EquationRow, j: number) => {
+    const on = j < shown;
+    const dim = row.dim && j < shown - 1;
+    const cls = `eqa-row eqa-${row.k}${on ? " eqa-on" : ""}${dim ? " eqa-dim" : ""}${row.sep ? " eqa-sep" : ""}`;
+    if (row.k === "ln") return <div key={j} className={cls} dangerouslySetInnerHTML={{ __html: rowsHtml[j] }} />;
+    if (row.k === "tx") return <div key={j} className={cls} dangerouslySetInnerHTML={{ __html: row.txt ?? "" }} />;
+    if (row.k === "cv" && caveat)
+      return (
+        <div key={j} className={cls}>
+          <div className="eqa-yes">
+            <h3>cover these ✓</h3>
+            {caveat.yes.map((t) => (
+              <p key={t} dangerouslySetInnerHTML={{ __html: renderTex(t, false) }} />
+            ))}
+          </div>
+          <div className="eqa-not">
+            <h3>not these ✗</h3>
+            {caveat.no.map((t) => (
+              <p key={t} dangerouslySetInnerHTML={{ __html: renderTex(t, false) }} />
+            ))}
+          </div>
+        </div>
+      );
+    if (row.k === "ex")
+      return (
+        <div key={`${j}-${picked.join("|")}`} className={cls}>
+          <PickPanel names={picked.map(cellName)} picks={picks} fallback={pickFallback} />
+        </div>
+      );
+    return null;
+  };
+
+  return (
+    <div className="eqa">
+      {title && <h3 className="eqa-title">{title}</h3>}
+      {intro && <p className="eqa-intro" dangerouslySetInnerHTML={{ __html: intro }} />}
+      {grid && (
+        <div className="eqa-wrap" ref={wrapRef}>
+          <div className="eqa-grid" style={{ gridTemplateColumns: `72px repeat(${grid.rows[0]?.cells.length ?? 3}, minmax(0,1fr))` }}>
+            {grid.rows.map((gr, r) => [
+              <div key={`l${r}`} className={`eqa-lab${r ? " eqa-rsep" : ""}`}>
+                {gr.label}
+              </div>,
+              ...gr.cells.map((cell, c) => {
+                const key = `${r}-${c}`;
+                const covering = current.cover && current.cover[0] === r;
+                const lit = litOn && current.lit?.includes(key);
+                const fade = current.cover && !covering;
+                const pick = picked.includes(key);
+                return (
+                  <div
+                    key={key}
+                    ref={(el) => {
+                      cellRefs.current[key] = el;
+                    }}
+                    role={current.explore ? "button" : undefined}
+                    tabIndex={current.explore ? 0 : undefined}
+                    onClick={() => tapCell(key)}
+                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && tapCell(key)}
+                    className={`eqa-cell${r ? " eqa-rsep" : ""}${gr.co ? " eqa-co" : ""}${lit ? " eqa-lit" : ""}${fade ? " eqa-fade" : ""}${current.explore ? " eqa-tap" : ""}${pick ? " eqa-pick" : ""}`}
+                  >
+                    {cell}
+                  </div>
+                );
+              }),
+            ])}
+          </div>
+          <svg className="eqa-hand" viewBox="-40 -70 100 110" aria-hidden="true" style={handPos ? { opacity: 1, transform: `translate(${handPos.x}px,${handPos.y}px)` } : { opacity: 0 }}>
+            <g fill="#E9C9A5" stroke="#B98A62" strokeWidth="2">
+              <rect x="-30" y="-58" width="14" height="48" rx="7" />
+              <rect x="-14" y="-66" width="14" height="56" rx="7" />
+              <rect x="2" y="-63" width="14" height="53" rx="7" />
+              <rect x="18" y="-54" width="13" height="44" rx="7" />
+              <rect x="-34" y="-22" width="68" height="56" rx="18" />
+              <rect x="24" y="-14" width="30" height="14" rx="7" transform="rotate(-28 24 -7)" />
+            </g>
+          </svg>
+        </div>
+      )}
+      <div className="eqa-stage" aria-live="polite">
+        {current.rows.map(renderRow)}
+      </div>
+      <div className="eqa-ctl">
+        <button type="button" onClick={() => go(step - 1)} disabled={step === 0}>
+          ‹ Back
+        </button>
+        <button type="button" onClick={onPlay}>
+          {playing ? "Pause" : "Play"}
+        </button>
+        <button type="button" className="eqa-next" onClick={() => go(step + 1)} disabled={step === steps.length - 1}>
+          Next ›
+        </button>
+        {audio && (
+          <button type="button" aria-pressed={voice} onClick={() => setVoice((v) => !v)}>
+            Voice: {voice ? "on" : "off"}
+          </button>
+        )}
+      </div>
+      <p className="eqa-count">
+        STEP {step + 1} OF {steps.length}
+      </p>
+    </div>
+  );
+}
