@@ -758,7 +758,7 @@ export function LessonExperience({
                   <ScrollMore />
                 </aside>
               ) : null}
-              {!visualizerPage ? <ScrollMore className="lg:hidden" /> : null}
+              {!visualizerPage ? <ScrollMore className="lg:hidden" page /> : null}
             </div>
             {renderNavigation()}
           </section>

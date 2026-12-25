@@ -4,17 +4,27 @@ import { useEffect, useRef, useState } from "react";
 
 // Put this as the last child of a scrolling area. While there is more content below the fold,
 // a "More below" chip sits at the bottom edge; it disappears once the student reaches the end.
-export function ScrollMore({ className = "" }: { className?: string }) {
+export function ScrollMore({ className = "", page = false }: { className?: string; page?: boolean }) {
   const anchor = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
+  // On phones the whole page can scroll instead of the lesson pane; then the chip is pinned to the screen.
+  const [pageMode, setPageMode] = useState(false);
 
   useEffect(() => {
     const box = anchor.current?.parentElement;
     if (!box) return;
-    const check = () => setMore(box.scrollHeight - box.clientHeight - box.scrollTop > 28);
+    const check = () => {
+      const visible = box.getClientRects().length > 0 && getComputedStyle(anchor.current!).display !== "none";
+      const inBox = box.scrollHeight - box.clientHeight - box.scrollTop > 28;
+      const doc = document.scrollingElement ?? document.documentElement;
+      const inPage = page && visible && doc.scrollHeight - window.innerHeight - window.scrollY > 28;
+      setPageMode(!inBox && inPage);
+      setMore(visible && (inBox || inPage));
+    };
     check();
     box.addEventListener("scroll", check, { passive: true });
     window.addEventListener("resize", check);
+    window.addEventListener("scroll", check, { passive: true });
     const ro = new ResizeObserver(check);
     ro.observe(box);
     Array.from(box.children).forEach((child) => ro.observe(child));
@@ -23,17 +33,26 @@ export function ScrollMore({ className = "" }: { className?: string }) {
     return () => {
       box.removeEventListener("scroll", check);
       window.removeEventListener("resize", check);
+      window.removeEventListener("scroll", check);
       ro.disconnect();
       mo.disconnect();
     };
-  }, []);
+  }, [page]);
 
   return (
-    <div ref={anchor} className={`pointer-events-none sticky bottom-3 z-20 flex h-0 shrink-0 justify-center ${className}`} aria-hidden={!more}>
+    <div
+      ref={anchor}
+      className={`pointer-events-none z-30 flex h-0 shrink-0 justify-center ${pageMode ? "fixed inset-x-0 bottom-28" : "sticky bottom-3"} ${className}`}
+      aria-hidden={!more}
+    >
       <button
         type="button"
         tabIndex={more ? 0 : -1}
         onClick={() => {
+          if (pageMode) {
+            window.scrollBy({ top: window.innerHeight * 0.7, behavior: "smooth" });
+            return;
+          }
           const box = anchor.current?.parentElement;
           box?.scrollBy({ top: box.clientHeight * 0.8, behavior: "smooth" });
         }}
