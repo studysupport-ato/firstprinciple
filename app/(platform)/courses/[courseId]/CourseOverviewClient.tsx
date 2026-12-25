@@ -9,6 +9,8 @@ import { readStudentDayProgressMap } from "@/lib/student/readProgress";
 import type { DayProgress } from "@/lib/progress";
 import type { Course, Week } from "@/lib/content/types/course";
 import type { Lesson } from "@/lib/content/types/lesson";
+import { TypeBoard } from "@/components/course/TypeBoard";
+import { COURSE_BOARDS } from "@/lib/content/math251Board";
 
 // Inline SVG diagrams keyed by chapter/week title keyword — purely decorative
 function ChapterDiagram({ title }: { title: string }) {
@@ -148,6 +150,7 @@ export default function CourseOverviewClient({ course, weeks, days }: { course: 
     ? `/courses/${course.id}/chapter/${nextLesson.chapterId}/lesson/${nextLesson.id}?week=${nextWeek?.weekNumber ?? ""}`
     : undefined;
 
+  const board = COURSE_BOARDS[course.id];
   const topicCount = weeks.length;
   const topicWord = (n: number) => {
     const words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
@@ -208,11 +211,16 @@ export default function CourseOverviewClient({ course, weeks, days }: { course: 
               <EducationalText text={course.title} />
             </h1>
             <p className="mb-[32px] mt-[10px] max-w-[520px] text-[15px] font-medium leading-[1.55] text-[#1A1814]/65">
-              {topicWord(topicCount)} topic{topicCount !== 1 ? "s" : ""}. Open one to see its lessons.
+              {board
+                ? "Go from the top. Each heading is a family, each row is one type of equation, and the numbered tiles are its lessons."
+                : `${topicWord(topicCount)} topic${topicCount !== 1 ? "s" : ""}. Open one to see its lessons.`}
             </p>
           </AnimatedItem>
 
-          {/* ── CHAPTER GRID ── */}
+          {board ? (
+            <TypeBoard courseId={course.id} board={board} weeks={weeks} days={days} progress={dayProgress} />
+          ) : (
+          /* ── CHAPTER GRID ── */
           <div className="grid gap-4 sm:grid-cols-2">
             {weeks.map((week, i) => {
               const weekDays = days.filter((day) => day.weekId === week.id);
@@ -282,6 +290,7 @@ export default function CourseOverviewClient({ course, weeks, days }: { course: 
               );
             })}
           </div>
+          )}
 
         </div>
       </div>
