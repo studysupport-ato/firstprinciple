@@ -12,6 +12,8 @@ import { readStudentDayProgressMap } from "@/lib/student/readProgress";
 import type { DayProgress } from "@/lib/progress";
 import type { Course, Week } from "@/lib/content/types/course";
 import type { Lesson } from "@/lib/content/types/lesson";
+import { TypeBoard } from "@/components/course/TypeBoard";
+import { COURSE_BOARDS } from "@/lib/content/math251Board";
 
 /**
  * TEMPORARY: true opens every lesson in a week for manual checking (no "Locked" lessons).
@@ -62,6 +64,8 @@ export default function WeekClient({ course, week, days, preview = false }: { co
     setPendingHref(href);
   }
 
+  // Courses with a type board show this week's lessons grouped by family and equation type.
+  const board = COURSE_BOARDS[course.id]?.filter((family) => family.week === `Week ${week.weekNumber}`);
   const completed = days.filter((day) => dayProgress[day.id]?.status === "completed").length;
   const percent = days.length ? Math.round((completed / days.length) * 100) : 0;
   
@@ -137,6 +141,18 @@ export default function WeekClient({ course, week, days, preview = false }: { co
                 <span className="text-[13px] font-semibold text-[#F6EFDC]/60">{days.length} lessons</span>
               </div>
               
+              {board && board.length ? (
+                <TypeBoard
+                  courseId={course.id}
+                  board={board}
+                  weeks={[week]}
+                  days={days}
+                  progress={dayProgress}
+                  dark
+                  hrefSuffix={preview ? "&preview=1" : ""}
+                  onTileClick={handleDayClick}
+                />
+              ) : (
               <div className="grid gap-x-8 gap-y-0 sm:grid-cols-2">
                 {days.map((day, index) => {
                   const status = dayProgress[day.id]?.status;
@@ -257,6 +273,7 @@ export default function WeekClient({ course, week, days, preview = false }: { co
                   );
                 })}
               </div>
+              )}
             </div>
 
             {/* RIGHT COLUMN: SIDE CARDS */}
