@@ -9,6 +9,7 @@ import { readStudentDayProgressMap } from "@/lib/student/readProgress";
 import type { DayProgress } from "@/lib/progress";
 import type { Course, Week } from "@/lib/content/types/course";
 import type { Lesson } from "@/lib/content/types/lesson";
+import { CourseMap } from "@/components/course/CourseMap";
 
 // Inline SVG diagrams keyed by chapter/week title keyword — purely decorative
 function ChapterDiagram({ title }: { title: string }) {
@@ -211,6 +212,8 @@ export default function CourseOverviewClient({ course, weeks, days }: { course: 
               {topicWord(topicCount)} topic{topicCount !== 1 ? "s" : ""}. Open one to see its lessons.
             </p>
           </AnimatedItem>
+
+          {course.id === "math-251" ? <CourseMap slug="math251" /> : null}
 
           {/* ── CHAPTER GRID ── */}
           <div className="grid gap-4 sm:grid-cols-2">

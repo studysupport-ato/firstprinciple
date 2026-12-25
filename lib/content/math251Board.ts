@@ -93,6 +93,7 @@ export const MATH251_BOARD: BoardFamily[] = [
       { label: "D-operator", tiles: [soon("D-operator", "1/f(D) acting on g")] },
       { label: "Undetermined coefficients", tiles: [{ id: "math251-undetermined-coefficients", name: "Undetermined coefficients", hint: "match the push" }] },
       { label: "Variation of parameters", tiles: [{ id: "math251-variation-of-parameters", name: "Variation of parameters", hint: "with the Wronskian" }] },
+      { label: "Application", tiles: [{ id: "math251-rlc", name: "RLC circuit", hint: "the RLC circuit: charge that swings" }] },
     ],
   },
   {

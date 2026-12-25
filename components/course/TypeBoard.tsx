@@ -52,13 +52,27 @@ export function TypeBoard({
               className={`grid grid-cols-[170px_minmax(0,1fr)] items-start gap-4 border-b ${line} py-3 last:border-b-0 max-[640px]:grid-cols-1 max-[640px]:gap-2`}
             >
               <h3 className={`pt-1.5 text-[17px] font-bold leading-snug ${ink} max-[640px]:pt-0`}>{row.label}</h3>
-              <div className="flex flex-wrap gap-2.5 max-[640px]:flex-nowrap max-[640px]:snap-x max-[640px]:overflow-x-auto max-[640px]:pb-1.5">
+              <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(170px,1fr))] max-[640px]:[grid-template-columns:repeat(auto-fit,minmax(140px,1fr))]">
                 {row.tiles.map((tile, index) => {
+                  const strip = row.tiles.length === 1;
                   const day = tile.id ? dayById.get(tile.id) : undefined;
                   const week = day ? weekById.get(day.weekId) : undefined;
                   const open = !!day && !day.comingSoon && !week?.comingSoon;
                   const done = !!day && progress[day.id]?.status === "completed";
-                  const inner = (
+                  const stripName = /^[a-z] =/.test(tile.hint) ? tile.hint : tile.hint.charAt(0).toUpperCase() + tile.hint.slice(1);
+                  const inner = strip ? (
+                    <>
+                      <span className="absolute inset-x-0 top-0 h-[3px]" style={{ background: open ? FOIL : dark ? "#3A3428" : "#1A181433" }} />
+                      <span
+                        className="inline-grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full text-[13px] font-black text-[#1A1814]"
+                        style={{ background: open ? FOIL : dark ? "#3A3428" : "#1A18141F" }}
+                      >
+                        {done ? <Check size={14} strokeWidth={3} /> : index + 1}
+                      </span>
+                      <b className={`text-[16px] font-bold leading-snug ${ink}`}>{open ? stripName : tile.name}</b>
+                      <span className={`ml-auto shrink-0 text-[14px] font-bold ${open ? "text-[#E9C45A]" : tileSoft}`}>{open ? (done ? "Done ✓" : "Start →") : "Coming soon"}</span>
+                    </>
+                  ) : (
                     <>
                       <span className="absolute inset-x-0 top-0 h-[3px]" style={{ background: open ? FOIL : dark ? "#3A3428" : "#1A181433" }} />
                       <span
@@ -67,11 +81,13 @@ export function TypeBoard({
                       >
                         {done ? <Check size={14} strokeWidth={3} /> : index + 1}
                       </span>
-                      <b className={`block text-[15px] font-bold leading-snug ${ink}`}>{tile.name}</b>
+                      <b className={`block text-[16px] font-bold leading-snug ${ink}`}>{tile.name}</b>
                       <span className={`mt-0.5 block text-[13px] leading-snug ${tileSoft}`}>{open ? tile.hint : "Coming soon"}</span>
                     </>
                   );
-                  const cls = `relative block w-[190px] shrink-0 snap-start overflow-hidden rounded-[10px] border ${tileBg} px-3 pb-3 pt-3.5 max-[640px]:w-[72%]`;
+                  const cls = strip
+                    ? `relative flex items-center gap-3.5 overflow-hidden rounded-[12px] border ${tileBg} px-3.5 py-3.5 [grid-column:1/-1]`
+                    : `relative block overflow-hidden rounded-[12px] border ${tileBg} px-3.5 pb-3.5 pt-4`;
                   const href = day ? `/courses/${courseId}/chapter/${day.chapterId}/lesson/${day.id}?week=${week?.weekNumber ?? ""}${hrefSuffix}` : "";
                   const first = open && !firstSeen;
                   if (open) firstSeen = true;

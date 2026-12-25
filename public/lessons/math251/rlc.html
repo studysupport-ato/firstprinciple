@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The RLC circuit: from diagram to equation</title>
+<link rel="stylesheet" href="/vendor/katex/katex.min.css">
+<script src="/vendor/katex/katex.min.js"></script>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:transparent;color:#1A1814;font:17px/1.45 Outfit,system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:4px 2px 10px}
+.crumb{font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#6B655A}
+h1{font:900 34px/1.05 Outfit,system-ui,sans-serif;margin:2px 0 14px}
+.dots{display:flex;gap:6px;margin-bottom:14px}
+.dots i{flex:1;height:5px;border-radius:3px;background:#E2D9C2}
+.dots i.on{background:#D9A93A}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:center}
+@media(max-width:820px){.board{max-width:520px;width:100%;margin:0 auto}.stage{grid-template-columns:1fr}h1{font-size:27px}}
+.tip{position:absolute;z-index:4;pointer-events:none;background:#1A1814;color:#F6EFDC;border-radius:10px;padding:8px 12px;font-size:15px;opacity:0;transition:opacity .15s;max-width:240px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.tip.on{opacity:1}.tip b{color:#E9C45A;display:block}.tip .katex{color:#F6EFDC;font-size:1.15em}
+#svg g[id^=p]{cursor:pointer;transition:transform .55s cubic-bezier(.3,.7,.3,1),filter .35s,opacity .35s;transform-box:view-box}
+#svg .fog{filter:blur(3px);opacity:.3}
+#svg #wires,#svg #flow,#svg #arrow,#svg #drops{transition:filter .35s,opacity .35s}
+.pulllbl{font:800 22px Outfit,sans-serif}
+.board{background:#FFFDF7;border:1px solid #E2D9C2;border-radius:18px;padding:10px}
+svg{width:100%;height:auto;display:block}
+.txt h2{font:900 26px/1.15 Outfit,system-ui,sans-serif;margin:0 0 8px}
+.txt p{margin:0 0 10px;font-size:18px}
+.eq{font-size:20px;margin:12px 0;padding:12px 14px;background:#1A1814;color:#F6EFDC;border-radius:12px;overflow-x:auto}
+.eq .katex{color:#F6EFDC}
+.hl{color:#E9C45A}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:18px}
+.nav button{font:800 17px Outfit,system-ui,sans-serif;padding:12px 24px;border-radius:999px;border:1px solid #CFC6B0;background:#FFFDF7;color:#1A1814;cursor:pointer}
+.nav button.next{background:linear-gradient(115deg,#8C6A1C,#E9C45A 30%,#FFF0B8 45%,#D9A93A 60%,#B8901E);border:0}
+.nav button:disabled{opacity:.35;cursor:default}
+.parts{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.parts button{font:700 15px Outfit,system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:2px solid #1A1814;background:#FFFDF7;cursor:pointer}
+.parts button.on{background:#1A1814;color:#F6EFDC}
+.slider{margin:8px 0}
+.slider label{display:flex;justify-content:space-between;font-weight:700}
+.slider output{color:#8C6A1C;font-weight:900}
+input[type=range]{width:100%;accent-color:#C99A2E;height:28px}
+.case{font-weight:800;font-size:19px;margin-top:6px}
+b.k{background:#FBEFC7;padding:0 4px;border-radius:4px;font-weight:800}
+.obj.front{font-size:19px;padding:14px 18px;margin:0 0 14px}
+.obj{background:#1A1814;color:#F6EFDC;border-left:5px solid #E9C45A;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:17px}.obj b{color:#E9C45A;display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase}.obj b.k{display:inline;color:#1A1814;font-size:inherit;letter-spacing:0;text-transform:none}
+.cases{width:100%;border-collapse:collapse;font-size:15.5px;margin-top:6px}.cases td,.cases th{border-bottom:1px solid #E2D9C2;padding:7px 6px;text-align:left}.cases th{font-size:13px;color:#6B655A}
+.eq .katex-display{margin:0}
+#radio{display:none}
+canvas{width:100%;aspect-ratio:16/9;display:block}
+.c-R{fill:none}
+</style>
+</head>
+<body>
+<main>
+<p class="crumb">MATH 251 · Applications · Higher order</p>
+<h1>The RLC circuit</h1>
+<div class="obj front"><b>Objective</b> Find an equation for the <b class="k">charge q(t)</b> stored on the capacitor at any time t.</div>
+<div class="dots" id="dots"></div>
+<div class="stage">
+ <div class="board" id="board" style="position:relative">
+  <div id="tip" class="tip"></div>
+  <svg id="svg" viewBox="0 0 520 360" aria-label="Series RLC circuit"></svg>
+  <canvas id="cv" style="display:none"></canvas>
+  <svg id="radio" viewBox="0 0 520 360" aria-label="Radio tuner">
+   <g font-family="Outfit,sans-serif" font-weight="800">
+    <rect x="40" y="120" width="300" height="190" rx="22" fill="#1A1814"/>
+    <line x1="300" y1="120" x2="380" y2="20" stroke="#1A1814" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="120" cy="215" r="52" fill="#3A3428"/><circle cx="120" cy="215" r="34" fill="#26231C"/>
+    <rect x="200" y="160" width="115" height="40" rx="8" fill="#F6EFDC"/>
+    <g stroke="#1A1814" stroke-width="2">${''}</g>
+    <circle cx="258" cy="255" r="26" fill="#E9C45A"/><line x1="258" y1="255" x2="270" y2="236" stroke="#1A1814" stroke-width="4" stroke-linecap="round"/>
+    <text x="214" y="187" font-size="18" fill="#1A1814">98.5 FM</text>
+    <text x="226" y="302" font-size="13" fill="#E9C45A">turns C</text>
+    <path d="M360 175 h40 c18 0 18 18 0 18 c18 0 18 18 0 18 c18 0 18 18 0 18 h-40" fill="none" stroke="#2F74B5" stroke-width="3.5"/>
+    <path d="M360 175 v-20 h120 v40 M480 215 v40 h-120 v-26" fill="none" stroke="#1A1814" stroke-width="3"/>
+    <path d="M466 195 h28 M466 215 h28" stroke="#2E7D4F" stroke-width="5"/><path d="M462 222 l36 -34" stroke="#2E7D4F" stroke-width="2.5"/><path d="M492 186 l6 2 l-2 6" fill="none" stroke="#2E7D4F" stroke-width="2.5"/>
+    <text x="412" y="246" font-size="18" fill="#2F74B5">L</text><text x="502" y="210" font-size="18" fill="#2E7D4F">C</text>
+    <text x="352" y="290" font-size="14" fill="#6B655A">inside: the tuner</text>
+    <path d="M330 30 q20 -14 40 0 M320 16 q30 -22 60 0" fill="none" stroke="#C99A2E" stroke-width="3"/>
+   </g>
+  </svg>
+ </div>
+ <div class="txt" id="txt"></div>
+</div>
+<div class="nav"><button id="back">‹ Back</button><button class="next" id="next">Next ›</button></div>
+</main>
+<script>
+{
+const K=(t,d)=>{try{return katex.renderToString(t,{throwOnError:false,displayMode:!!d})}catch(e){return t}};
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('svg');
+const INK='#1A1814',GOLD='#C99A2E',RED='#C8553D',BLUE='#2F74B5',GREEN='#2E7D4F',SOFT='#B9B2A3';
+// ---- draw circuit
+svg.innerHTML=`
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${GOLD}"/></marker></defs>
+<path id="loop" d="M80 180 L80 60 L440 60 L440 300 L80 300 Z" fill="none" stroke="none"/>
+<g id="wires" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M80 140 L80 60 L170 60"/><path d="M290 60 L440 60 L440 120"/><path d="M440 240 L440 300 L290 300"/><path d="M230 300 L80 300 L80 220"/>
+</g>
+<g id="pE"><circle cx="80" cy="180" r="40" fill="#FFFDF7" stroke="${INK}" stroke-width="3.5"/><path d="M60 180 q10 -16 20 0 t20 0" fill="none" stroke="${INK}" stroke-width="3"/><text x="18" y="186" font-size="22" font-weight="800" fill="${INK}" font-family="Outfit,sans-serif">E</text></g>
+<g id="pR"><rect x="166" y="38" width="128" height="44" rx="10" fill="transparent"/><path d="M170 60 l10 -16 l16 32 l16 -32 l16 32 l16 -32 l16 32 l16 -32 l14 16" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><text x="222" y="28" font-size="22" font-weight="800" fill="${INK}" font-family="Outfit,sans-serif">R</text></g>
+<g id="pL"><rect x="420" y="116" width="44" height="128" rx="10" fill="transparent"/><path d="M440 120 c26 0 26 24 0 24 c26 0 26 24 0 24 c26 0 26 24 0 24 c26 0 26 24 0 24 c26 0 26 24 0 24" fill="none" stroke="${INK}" stroke-width="3.5"/><text x="478" y="188" font-size="22" font-weight="800" fill="${INK}" font-family="Outfit,sans-serif">L</text></g>
+<g id="pC"><rect x="222" y="270" width="76" height="60" rx="10" fill="transparent"/><path d="M230 274 L230 326 M290 274 L290 326" stroke="${INK}" stroke-width="5"/><path d="M230 300 L230 300" /><text x="252" y="352" font-size="22" font-weight="800" fill="${INK}" font-family="Outfit,sans-serif">C</text></g>
+<g id="arrow" opacity="0"><path d="M120 40 L160 40" stroke="${GOLD}" stroke-width="3" marker-end="url(#ar)"/><text x="122" y="30" font-size="18" font-weight="800" fill="${GOLD}" font-family="Outfit,sans-serif">i</text></g>
+<g id="drops" font-family="Outfit,sans-serif" font-weight="800" font-size="17"></g>
+<g id="flow"></g><text id="pulllbl" class="pulllbl" x="260" y="300" text-anchor="middle"></text>`;
+const loop=svg.querySelector('#loop'),LEN=loop.getTotalLength(),flow=svg.querySelector('#flow');
+const DOTS=14;for(let i=0;i<DOTS;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',5);c.setAttribute('fill',GOLD);flow.appendChild(c);}
+let flowOn=false,t0=performance.now();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(t){
+  [...flow.children].forEach((c,i)=>{
+    if(!flowOn){c.setAttribute('opacity',0);return;}
+    const s=((i/DOTS)*LEN+(reduce?0:(t-t0)*0.06))%LEN,p=loop.getPointAtLength(LEN-s);
+    const hide=Math.hypot(p.x-80,p.y-180)<44||(p.y>296&&p.x>226&&p.x<294);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('opacity',hide?0:.9);});
+  requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+const parts={R:svg.querySelector('#pR'),L:svg.querySelector('#pL'),C:svg.querySelector('#pC'),E:svg.querySelector('#pE')};
+const CEN={R:[230,60],L:[440,180],C:[260,300],E:[80,180]};
+function glow(which,pull){
+  for(const k in parts){const g=parts[k];const off=which&&!which.includes(k);g.classList.toggle('fog',!!off);
+    if(pull===k){const [cx,cy]=CEN[k];g.style.transformOrigin=`${cx}px ${cy}px`;g.style.transform=`translate(${260-cx}px,${170-cy}px) scale(1.9)`;}
+    else{g.style.transform='';}}
+  ['#wires','#flow','#arrow','#drops'].forEach(id=>svg.querySelector(id).classList.toggle('fog',!!pull));
+  const lb=svg.querySelector('#pulllbl');lb.innerHTML='';
+  if(pull){const t={R:['R','R i'],L:['L','L di/dt'],C:['C','q / C']}[pull];lb.innerHTML=`V<tspan font-size="14" dy="6">${t[0]}</tspan><tspan dy="-6"> = ${t[1]}</tspan>`;lb.setAttribute('fill',{R:RED,L:BLUE,C:GREEN}[pull]);}
+}
+const drops=svg.querySelector('#drops');
+function showDrops(list){drops.innerHTML='';
+  const pos={R:[205,112,RED,'V_R'],L:[370,186,BLUE,'V_L'],C:[236,262,GREEN,'V_C']};
+  list.forEach(k=>{const [x,y,c,l]=pos[k];const tx=document.createElementNS(NS,'text');tx.setAttribute('x',x);tx.setAttribute('y',y);tx.setAttribute('fill',c);tx.innerHTML='V<tspan font-size="12" dy="4">'+l.slice(2)+'</tspan>';drops.appendChild(tx);});}
+// ---- steps
+const G=s=>`\\textcolor{#E9C45A}{${s}}`;
+const PART={R:['Resistor','<b class="k">Ohm\'s law</b>: the voltage used by a resistor is the <b class="k">current</b> times the <b class="k">resistance</b>.',`V_R=R\\,${G('i')}\\tag{2}`],
+ L:['Inductor (coil)','A coil fights any <b class="k">change in current</b>. Its voltage depends on the <b class="k">rate</b> at which the current changes, di/dt.',`V_L=L\\,${G('\\frac{di}{dt}')}\\tag{3}`],
+ C:['Capacitor','A capacitor stores <b class="k">charge q</b>. Capacitance is charge per volt, C = q/V, so the voltage it uses is the charge divided by C.',`V_C=\\frac{${G('q')}}{C}\\tag{4}`]};
+let cur='R';
+const EQ=t=>`<div class="eq">${K(t,1)}</div>`;
+const STEPS=[
+ {show(){glow();flowOn=true;arrow(1);showDrops([]);},html:()=>`<h2>The circuit</h2><p>A source <b class="k">E(t)</b> pushes a <b class="k">current i</b> round one loop, through a resistor <b>R</b>, a coil <b>L</b> and a capacitor <b>C</b>.</p><p>It is one loop, so the <b class="k">same current i</b> flows through all three parts.</p>`},
+ {show(){glow();flowOn=true;arrow(1);showDrops(['R','L','C']);},html:()=>`<h2>The tool: Kirchhoff's voltage law</h2><p>Kirchhoff's second law says: around one closed loop, the <b class="k">voltage supplied by the source</b> equals the <b class="k">sum of the voltages used</b> by the components.</p>${EQ(`E(t)=V_R+V_L+V_C\\tag{1}`)}<p>So to use (1), we need a formula for each of V<sub>R</sub>, V<sub>L</sub> and V<sub>C</sub>. That is the next step.</p>`},
+ {show(){flowOn=true;arrow(1);partStep();},html:()=>`<h2>The voltage each part uses</h2><p>Tap each part (on the buttons or on the circuit). It comes out of the circuit so you can look at it alone. You need all three.</p><div class="parts">${['R','L','C'].map(k=>`<button data-p="${k}" class="${k===cur?'on':''}">${PART[k][0]}</button>`).join('')}</div><p>${PART[cur][1]}</p>${EQ(PART[cur][2])}`},
+ {show(){glow();flowOn=true;arrow(1);showDrops(['R','L','C']);},html:()=>`<h2>Put the parts into Kirchhoff</h2><p>Substitute <b>(2)</b>, <b>(3)</b> and <b>(4)</b> into <b>(1)</b>:</p>${EQ(`R\\,${G('i')}+L\\,${G('\\frac{di}{dt}')}+\\frac{${G('q')}}{C}=E(t)\\tag{5}`)}<p><b class="k">Problem:</b> (5) has two unknowns, the <b class="k">current i</b> and the <b class="k">charge q</b>. We need one equation in one unknown, so we must link i to q.</p>`},
+ {show(){glow(['C']);flowOn=true;arrow(1);showDrops(['C']);},html:()=>`<h2>Link current to charge</h2><p><b class="k">Current is the rate of flow of charge</b>: how fast charge arrives at the capacitor.</p>${EQ(`${G('i')}=\\frac{dq}{dt}\\tag{6}`)}<p>(5) also has <b>di/dt</b>, so <b class="k">differentiate both sides of (6)</b> with respect to t:</p>${EQ(`${G('\\frac{di}{dt}')}=\\frac{d}{dt}\\left(\\frac{dq}{dt}\\right)=\\frac{d^2q}{dt^2}\\tag{7}`)}<p>The derivative of a derivative is the <b class="k">second derivative</b>.</p>`},
+ {show(){glow();flowOn=true;arrow(1);showDrops(['R','L','C']);},html:()=>`<h2>The differential equation</h2><p>Substitute <b>(6)</b> for i and <b>(7)</b> for di/dt in <b>(5)</b>, and write the L term first:</p>${EQ(`L\\,${G('\\frac{d^2q}{dt^2}')}+R\\,${G('\\frac{dq}{dt}')}+\\frac{1}{C}\\,${G('q')}=E(t)\\tag{8}`)}<p>Objective met: <b class="k">one unknown, q(t)</b>. On the tree, (8) is <b>higher order, linear, constant coefficients</b>.</p>`},
+ {show(){glow(['R','L','C']);flowOn=false;arrow(0);showDrops([]);},html:()=>`<h2>Switch the source off</h2><p>Charge the capacitor, then switch the source off (replace it with a plain wire), so <b class="k">E = 0</b>. Equation (8) becomes <b>homogeneous</b>:</p>${EQ(`L\\,q''+R\\,q'+\\frac{1}{C}\\,q=0\\tag{9}`)}<p>As in Week 3, try <b class="k">q = e<sup>mt</sup></b>, so q′ = m e<sup>mt</sup> and q″ = m² e<sup>mt</sup>. Put these into (9):</p>${EQ(`e^{mt}\\left(Lm^2+Rm+\\tfrac{1}{C}\\right)=0`)}<p>e<sup>mt</sup> is never 0, so the bracket is 0. That is the <b class="k">characteristic equation</b>:</p>${EQ(`Lm^2+Rm+\\frac{1}{C}=0\\tag{10}`)}`},
+ {show(){glow(['R']);flowOn=false;arrow(0);showDrops(['R']);},html:()=>`<h2>Solve (10): R decides</h2><p>Use the quadratic formula on (10), with a = L, b = R, c = 1/C:</p>${EQ(`m=\\frac{-R\\pm\\sqrt{${G('R^2-\\frac{4L}{C}')}}}{2L}\\tag{11}`)}<p>The <b class="k">discriminant</b> R² − 4L/C picks the case:</p><table class="cases"><tr><th>R² − 4L/C</th><th>Roots of (11)</th><th>The charge</th></tr><tr><td>&gt; 0</td><td>real, distinct</td><td style="color:${RED}"><b>overdamped</b>: creeps back, no swing</td></tr><tr><td>= 0</td><td>repeated</td><td style="color:${GOLD}"><b>critically damped</b>: fastest return, no swing</td></tr><tr><td>&lt; 0</td><td>complex</td><td style="color:${BLUE}"><b>underdamped</b>: swings as it dies down</td></tr></table>`},
+ {show(){glow(['L','C']);flowOn=true;arrow(0);showDrops([]);},html:()=>`<h2>Why complex roots mean oscillation</h2><p>When R² &lt; 4L/C, the square root in (11) is of a negative number, so the roots are <b class="k">m = α ± iβ</b> with</p>${EQ(`\\alpha=-\\frac{R}{2L},\\qquad \\beta=\\sqrt{\\frac{1}{LC}-\\frac{R^2}{4L^2}}`)}<p>From Week 3 (complex roots), the solution of (9) is</p>${EQ(`q(t)=${G('e^{\\alpha t}')}\\big(C_1\\cos\\beta t+C_2\\sin\\beta t\\big)\\tag{12}`)}<p><b class="k">cos and sin</b>: the charge swings back and forth between the plates. <b class="k">e<sup>αt</sup></b> with α &lt; 0: each swing is smaller, because the resistor turns energy into heat. Together they give a <b class="k">damped oscillation</b>.</p>`},
+ {show(){graph(true);},html:()=>`<h2>See it: move R</h2><p>Here L = 1 and C = 1, so from (11) the switch-over is at R² = 4L/C, that is <b class="k">R = 2</b>. Start with q = 1 and no current.</p><div class="slider"><label for="r">Resistance R <output id="ro"></output></label><input id="r" type="range" min="0" max="4" step="0.05" value="0.6"></div><div class="case" id="case"></div><p id="cw" style="font-size:16px;color:#6B655A"></p>`},
+ {show(){graph(false,true);},html:()=>`<h2>Where you meet it: tuning a radio</h2><p>A radio's tuner is an <b class="k">L and C</b> joined together. With small R, equation (12) says the circuit <b class="k">rings</b> at its own angular frequency β. With R small, the R²/4L² part of β is tiny, so</p>${EQ(`\\beta\\approx\\frac{1}{\\sqrt{LC}}\\quad\\text{rad/s},\\qquad f=\\frac{\\beta}{2\\pi}\\ \\text{Hz}`)}<p>Turning the dial changes <b class="k">C</b>, which changes that frequency. The station broadcasting at the same frequency makes the circuit ring strongest, so that is the station you hear.</p>`}
+];
+
+const TIP={E:['Source E(t)','\\text{supplies the voltage }E(t)'],R:['Resistor R','V_R=R\\,i'],L:['Inductor L','V_L=L\\,\\frac{di}{dt}'],C:['Capacitor C','V_C=\\frac{q}{C}']};
+const tip=document.getElementById('tip'),board=document.getElementById('board');
+function showTip(key,ev){const b=board.getBoundingClientRect(),r=parts[key].getBoundingClientRect();
+  tip.innerHTML=`<b>${TIP[key][0]}</b>${K(TIP[key][1])}`;tip.classList.add('on');
+  let x=r.left-b.left+r.width/2-tip.offsetWidth/2,y=r.top-b.top-tip.offsetHeight-8;if(y<4)y=r.bottom-b.top+8;
+  tip.style.left=Math.max(4,Math.min(x,b.width-tip.offsetWidth-4))+'px';tip.style.top=y+'px';}
+for(const key in parts){const g=parts[key];
+  g.addEventListener('mouseenter',e=>showTip(key,e));g.addEventListener('mouseleave',()=>tip.classList.remove('on'));
+  g.addEventListener('click',e=>{if(k===2&&key!=='E'){cur=key;render();tip.classList.remove('on');return;}showTip(key,e);clearTimeout(g._t);g._t=setTimeout(()=>tip.classList.remove('on'),2500);});}
+let k=0;
+const dots=document.getElementById('dots');dots.innerHTML=STEPS.map(()=>'<i></i>').join('');
+function arrow(v){svg.querySelector('#arrow').setAttribute('opacity',v);}
+function partStep(){glow([cur],cur);showDrops([]);}
+function render(){
+  document.getElementById('txt').innerHTML=STEPS[k].html();
+  graph(false,false);STEPS[k].show();
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i<=k));
+  document.getElementById('back').disabled=k===0;
+  const n=document.getElementById('next');n.disabled=k===STEPS.length-1;
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{cur=b.dataset.p;render();});
+  const r=document.getElementById('r');if(r){r.oninput=drawQ;drawQ();}
+}
+document.getElementById('back').onclick=()=>{if(k>0){k--;render();}};
+document.getElementById('next').onclick=()=>{if(k<STEPS.length-1){k++;render();}};
+// ---- response graph (L=1, C=1, q(0)=1, q'(0)=0)
+const cv=document.getElementById('cv');
+function graph(on,radio){svg.style.display=on||radio?'none':'';cv.style.display=on?'':'none';document.getElementById('radio').style.display=radio?'block':'none';}
+function q(R,t){const a=R/2,w2=1-a*a;
+  if(Math.abs(w2)<1e-4)return (1+a*t)*Math.exp(-a*t);
+  if(w2>0){const w=Math.sqrt(w2);return Math.exp(-a*t)*(Math.cos(w*t)+a/w*Math.sin(w*t));}
+  const s=Math.sqrt(-w2),m1=-a+s,m2=-a-s;return (m2*Math.exp(m1*t)-m1*Math.exp(m2*t))/(m2-m1);}
+function drawQ(){
+  const R=+document.getElementById('r').value;document.getElementById('ro').textContent=R.toFixed(2)+' Ω';
+  const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;const g=cv.getContext('2d');g.scale(d,d);
+  const W=r.width,H=r.height,m=30,T=16,sx=t=>m+t/T*(W-m-10),sy=v=>H/2-v*(H/2-18);
+  g.strokeStyle=SOFT;g.lineWidth=1.5;g.beginPath();g.moveTo(m,10);g.lineTo(m,H-10);g.moveTo(m,sy(0));g.lineTo(W-6,sy(0));g.stroke();
+  g.fillStyle='#6B655A';g.font='14px Outfit,sans-serif';g.fillText('q',m-20,20);g.fillText('t',W-16,sy(0)-8);
+  const a=R/2,disc=R*R-4;let col,name,root,what;
+  if(Math.abs(disc)<0.02){col=GOLD;name='Critically damped';root='Repeated root: m₁ = m₂';what='The fastest it can settle without overshooting.';}
+  else if(disc<0){col=BLUE;name='Underdamped: it oscillates';root='Complex roots: m = α ± iβ';what='The charge sloshes back and forth while the wave dies down.';}
+  else{col=RED;name='Overdamped';root='Real, distinct roots: m₁ ≠ m₂';what='Too much resistance: it creeps back to zero, no swinging.';}
+  if(a>0&&disc<0){g.setLineDash([5,5]);g.strokeStyle=SOFT;g.beginPath();for(let i=0;i<=200;i++){const t=T*i/200;const v=Math.exp(-a*t)*Math.sqrt(1+a*a/(1-a*a));i?g.lineTo(sx(t),sy(v)):g.moveTo(sx(t),sy(v));}g.stroke();g.setLineDash([]);}
+  g.strokeStyle=col;g.lineWidth=3.5;g.beginPath();for(let i=0;i<=400;i++){const t=T*i/400,v=q(R,t);i?g.lineTo(sx(t),sy(v)):g.moveTo(sx(t),sy(v));}g.stroke();
+  const c=document.getElementById('case');c.textContent=name;c.style.color=col;
+  document.getElementById('cw').innerHTML=`<b>${root}</b>. ${what} (Here L = 1, C = 1, so the switch-over is at R = 2.)`;
+}
+addEventListener('resize',()=>{if(document.getElementById('r'))drawQ();});
+render();
+}
+</script>
+<script>new ResizeObserver(()=>parent.postMessage({source:'b2b-page-height',height:Math.ceil(document.documentElement.scrollHeight)},'*')).observe(document.body);</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/vendor/katex/katex.min.css"><script src="/vendor/katex/katex.min.js"></script>
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent;font:16px/1.4 Outfit,"Futura","Century Gothic",system-ui,sans-serif;color:#F6EFDC}
+.map{background:#1A1814;border-radius:18px;padding:14px 12px 10px}
+.map h2{margin:0 4px 2px;font-size:19px;font-weight:900;color:#E9C45A}
+.map p.h{margin:0 4px 10px;color:#CFC6B0;font-size:13.5px}
+.node{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:9px 6px;border-radius:10px;cursor:pointer}
+.node:active,.node.on{background:#26231C}
+.nm{font-weight:700;font-size:15.5px}
+.fam .nm{font-size:16.5px;font-weight:800}
+.bd{margin-left:auto;padding-left:8px;color:#E9C45A;font-size:15px;white-space:nowrap;flex:none}
+.car{width:16px;flex:none;color:#E9C45A;font-weight:900;transition:transform .2s;text-align:center}
+.node.open .car{transform:rotate(90deg)}
+.leaf .car{color:#5C5546}
+.kids{margin-left:14px;border-left:2px solid #3A3428;padding-left:6px}
+.kids.shut{display:none}
+.det{display:none;background:#FFFDF7;color:#1A1814;border-radius:12px;padding:12px 14px;margin:2px 0 8px}
+.det.on{display:block}
+.det .eq{font-size:17px;overflow-x:auto;margin:2px 0 6px}
+.det .lab{display:block;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8C6A1C;margin-top:6px}
+.det p{margin:2px 0}
+.go{display:inline-block;margin-top:10px;background:#E9BC3A;color:#1A1814;font-weight:800;text-decoration:none;padding:9px 16px;border-radius:999px}
+.soon{margin-top:8px;color:#6B655A;font-size:14px}
+</style></head><body>
+<div class="map"><h2>The course map</h2><p class="h">Tap a family to open it. Tap a type to see what it means.</p><div id="tree"></div></div>
+<script>
+{
+const N=(id,name,wk,c,mean,spot,kids)=>({id,name,mean,spot,kids});
+const T=N('de','Differential equation','','root','Any equation that contains a derivative. It tells you how something <b>changes</b>; solving it finds the thing itself.','\\frac{dy}{dx}+2y=x',[
+ N('pde','Partial (PDE)','Week 1, named only','pde','The quantity depends on <b>two or more</b> things at once, like temperature depending on time and on where you stand in the room.','\\frac{\\partial u}{\\partial t}=k\\frac{\\partial^2 u}{\\partial x^2}'),
+ N('ode','Ordinary (ODE)','Weeks 1 to 6','root','The quantity depends on <b>one</b> thing only, usually time t or position x. This whole course lives here.','\\frac{dy}{dx}\\;\\text{or}\\;\\frac{dy}{dt}',[
+  N('fo','First order','Week 2','fo','Only the <b>first</b> derivative appears: the equation describes a rate, like speed or cooling.','y\'=f(x,y)',[
+   N('sep','Separable','Week 2','fo','The rate is an <b>x-part times a y-part</b>. You can move every y to the dy side and every x to the dx side, and each side becomes an ordinary Week 0 integral.','\\frac{dy}{dx}=f(x)\\,g(y)'),
+   N('hom','Homogeneous (y = vx)','Week 2','fo','The slope depends only on the <b>ratio y/x</b>, not on how far you are from the origin. So measure y in units of x: put y = vx.','\\frac{dy}{dx}=F\\!\\left(\\tfrac{y}{x}\\right)'),
+   N('red','Reducible to homogeneous','Week 2','fo','Two straight lines that do not pass through the origin. <b>Shift the origin</b> to where they cross, and it becomes homogeneous.','\\frac{a_1x+b_1y+c_1}{a_2x+b_2y+c_2}'),
+   N('lin','Linear','Week 2','fo','y and y′ appear plainly. It is a <b>product rule waiting to happen</b>: multiply by the integrating factor and the left side becomes the derivative of (factor × y).','y\'+P(x)\\,y=Q(x)'),
+   N('ber','Bernoulli','Week 2','fo','A linear equation <b>spoiled by one yⁿ</b>. Changing the variable to z = y^(1−n) un-spoils it, and it is linear again.','y\'+P\\,y=Q\\,y^{n}'),
+   N('ric','Riccati','Week 2','fo','Linear, plus a <b>y² term</b>. If you already know one solution, every other solution is that one plus a correction that obeys a linear equation.','y\'=P+Q\\,y+R\\,y^{2}'),
+   N('exa','Exact','Week 2','fo','It is the <b>implicit derivative</b> of some hidden F(x, y) = C. Differentiating F gave M dx + N dy; solving means integrating back to find F.','M\\,dx+N\\,dy=0,\\;\\;\\frac{\\partial M}{\\partial y}=\\frac{\\partial N}{\\partial x}'),
+   N('nex','Not exact','Week 2','fo','An exact equation that was <b>multiplied or divided by something</b>, which hid the F. The integrating factor undoes that, and it is exact again.','\\frac{\\partial M}{\\partial y}\\ne\\frac{\\partial N}{\\partial x}')],true),
+  N('ho','Higher order','Weeks 3 and 4','ho','Second (or higher) derivatives appear, like acceleration. In this course: linear, with constant numbers in front.','a\\,y\'\'+b\\,y\'+c\\,y=g(x)',[
+   N('hh','Homogeneous (right side = 0)','Week 3','ho','<b>Nothing is pushing</b> the system, so it does what it naturally does. We look for functions whose derivatives are multiples of themselves: e^(mx). That turns the DE into a quadratic in m.','a\\,y\'\'+b\\,y\'+c\\,y=0\\;\\Rightarrow\\;am^2+bm+c=0',[
+    N('r1','Real, distinct roots','Week 3','ho','Two different natural <b>growth or decay rates</b>, added together.','y_c=C_1e^{m_1x}+C_2e^{m_2x}'),
+    N('r2','Repeated root','Week 3','ho','One rate counted <b>twice</b>, so the second copy needs an extra x.','y_c=(C_1+C_2x)\\,e^{mx}'),
+    N('r3','Complex roots','Week 3','ho','The system <b>oscillates</b>: a wave (cos, sin) inside a growing or shrinking envelope.','y_c=e^{\\alpha x}(C_1\\cos\\beta x+C_2\\sin\\beta x)')],true),
+   N('nh','Non-homogeneous (right side ≠ 0)','Week 4','ho','Something <b>outside is pushing</b> the system. The answer is its natural behaviour, y_c, plus its response to the push, y_p.','y=y_c+y_p',[
+    N('dop','D-operator','Week 4','ho','Treat d/dx as an <b>algebra symbol D</b>, then "divide" the push by the polynomial in D.','y_p=\\frac{1}{f(D)}\\,g(x)'),
+    N('und','Undetermined coefficients','Week 4','ho','The <b>shape of the push</b> predicts the shape of the response: guess that shape with unknown numbers, then find them.','g=e^{2x}\\;\\Rightarrow\\;y_p=Ae^{2x}'),
+    N('vop','Variation of parameters','Week 4','ho','Let the constants in y_c <b>vary</b> so they absorb the push. Works for any right side.','W=\\begin{vmatrix}y_1&y_2\\\\y_1\'&y_2\'\\end{vmatrix}')],true)]),
+  N('ext','Extra tools','Weeks 5 and 6','ex','For problems the branches above make hard.','',[
+   N('sys','Systems','Week 5','ex','<b>Several quantities change together</b>, and each one\'s rate depends on the others, like predators and prey.','X\'=AX+g'),
+   N('lap','Laplace transforms','Week 6','ex','<b>Turn calculus into algebra</b>: transform, solve with ordinary algebra, transform back.','\\mathcal{L}\\{y\'\\}=sY-y(0)')],true)])]);
+const BADGE={de:'\\dfrac{dy}{dx}',pde:'\\dfrac{\\partial u}{\\partial t}',ode:'\\dfrac{dy}{dx}',fo:"y'=f(x,y)",sep:'f(x)\\,g(y)',hom:'F\\!\\left(\\dfrac{y}{x}\\right)',red:'\\tfrac{ax+by+c}{px+qy+r}',lin:"y'+Py=Q",ber:"y'+Py=Qy^{n}",ric:"y'=P+Qy+Ry^{2}",exa:'M_y=N_x',nex:'M_y\\neq N_x',ho:"ay''+by'+cy",hh:"\\cdots=0",r1:'m_1\\neq m_2',r2:'m_1=m_2',r3:'m=\\alpha\\pm i\\beta',nh:'y_c+y_p',dop:'\\tfrac{1}{f(D)}\\,g',und:'y_p=Ae^{kx}',vop:'W(y_1,y_2)',ext:"X'=AX,\\;\\mathcal{L}",sys:"X'=AX",lap:'\\mathcal{L}\\{y\\}'};
+const TR={"de": "Read the bottom of the derivative first: it tells you what everything depends on.", "pde": "Spot the curly ∂ or more than one letter on the bottoms.", "ode": "Count the letters on the bottoms: just one means ODE.", "fo": "Climb the first-order ladder from Separable down and stop at the first yes.", "sep": "Try to factor the right side into (only x) × (only y). If you can, you are done in two integrals.", "hom": "Swap x → λx, y → λy. If every λ cancels, put y = vx and it becomes separable.", "red": "Solve the two lines for where they meet (h, k). Parallel lines? Use z = ax + by instead.", "lin": "Get y′ alone first, read off P(x), then multiply everything by e^∫P dx.", "ber": "Divide through by yⁿ, then let z = y^(1−n). Remember to change y′ into z′ too.", "ric": "You are always given one solution y₁. Put y = y₁ + 1/v and the y² term cancels into a linear equation in v.", "exa": "Check ∂M/∂y = ∂N/∂x first. Then integrate M with respect to x and fill in the missing y-part from N.", "nex": "Try (∂M/∂y − ∂N/∂x)/N. If it is only x, the factor is e^∫ of it dx.", "ho": "Replace y″, y′, y with m², m, 1 to get the auxiliary equation.", "hh": "Solve am² + bm + c = 0 with the almighty formula and look at the roots.", "r1": "Two different roots: two separate exponentials, each with its own C.", "r2": "Same root twice: copy it and stick an x on the second one.", "r3": "Real part goes in e^(αx); the i-part β goes inside cos βx and sin βx.", "nh": "Always find y_c first; y_p is only the extra bit caused by the push.", "dop": "Fastest for eᵃˣ: replace D with a. If that gives 0, multiply by x and differentiate f(D).", "und": "Match the push: polynomial → polynomial, eᵃˣ → Aeᵃˣ, sin/cos → A cos + B sin. Clashes with y_c? Multiply by x.", "vop": "Use it when the push is tan x, sec x or 1/x, where guessing fails.", "ext": "Reach for these when there are several unknowns, or when initial values are given up front.", "sys": "Write it as X′ = AX, find the eigenvalues of A, and each one gives a solution e^(λt)v.", "lap": "Transform every term, solve for Y(s) like algebra, then use partial fractions to transform back."};
+const LINKS={"de": "/courses/math-251/chapter/classification-of-equations/lesson/math251-w1-rate?week=1", "pde": "/courses/math-251/chapter/classification-of-equations/lesson/math251-w1-ode-pde?week=1", "ode": "/courses/math-251/chapter/classification-of-equations/lesson/math251-w1-ode-pde?week=1", "fo": "/courses/math-251/roadmap/week/2", "sep": "/courses/math-251/chapter/first-order-equations/lesson/math251-separable?week=2", "hom": "/courses/math-251/chapter/first-order-equations/lesson/math251-homogeneous-substitution?week=2", "lin": "/courses/math-251/chapter/first-order-equations/lesson/math251-integrating-factor?week=2", "ber": "/courses/math-251/chapter/first-order-equations/lesson/math251-bernoulli?week=2", "exa": "/courses/math-251/chapter/first-order-equations/lesson/math251-exact?week=2", "nex": "/courses/math-251/chapter/first-order-equations/lesson/math251-non-exact?week=2", "ho": "/courses/math-251/roadmap/week/3", "hh": "/courses/math-251/chapter/higher-order-linear-equations/lesson/math251-auxiliary-real-roots?week=3", "r1": "/courses/math-251/chapter/higher-order-linear-equations/lesson/math251-auxiliary-real-roots?week=3", "r2": "/courses/math-251/chapter/higher-order-linear-equations/lesson/math251-auxiliary-repeated-roots?week=3", "r3": "/courses/math-251/chapter/higher-order-linear-equations/lesson/math251-auxiliary-complex-roots?week=3", "nh": "/courses/math-251/chapter/higher-order-linear-equations/lesson/math251-undetermined-coefficients?week=3", "und": "/courses/math-251/chapter/higher-order-linear-equations/lesson/math251-undetermined-coefficients?week=3", "vop": "/courses/math-251/chapter/higher-order-linear-equations/lesson/math251-variation-of-parameters?week=3", "ext": "/courses/math-251/roadmap/week/4", "sys": "/courses/math-251/chapter/systems-of-first-order-equations/lesson/math251-matrix-form?week=4", "lap": "/courses/math-251/chapter/laplace-transforms/lesson/math251-laplace-definition?week=5"};
+const K=(t,d)=>{try{return katex.renderToString(t,{throwOnError:false,displayMode:!!d})}catch(e){return t}};
+const startOpen=new Set(['de','ode']);
+function build(n,host){
+  const has=n.kids&&n.kids.length;
+  const b=document.createElement('button');b.className='node'+(has?' fam':' leaf')+(startOpen.has(n.id)?' open':'');
+  b.innerHTML=`<span class="car">${has?'›':'·'}</span><span class="nm">${n.name}</span><span class="bd">${BADGE[n.id]?K(BADGE[n.id]):''}</span>`;
+  host.appendChild(b);
+  if(has){const k=document.createElement('div');k.className='kids'+(startOpen.has(n.id)?'':' shut');host.appendChild(k);n.kids.forEach(c=>build(c,k));
+    b.onclick=()=>{b.classList.toggle('open');k.classList.toggle('shut');};}
+  else{const d=document.createElement('div');d.className='det';host.appendChild(d);
+    b.onclick=()=>{const on=!d.classList.contains('on');document.querySelectorAll('.det.on').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.node.on').forEach(x=>x.classList.remove('on'));
+      if(on){d.innerHTML=`<span class="lab">What it means</span><p>${n.mean}</p>${n.spot?`<span class="lab">How to spot it</span><div class="eq">${K(n.spot,1)}</div>`:''}${TR[n.id]?`<span class="lab">Quick trick</span><p>${TR[n.id]}</p>`:''}${LINKS[n.id]?`<a class="go" target="_top" href="${LINKS[n.id]}">Go to lesson →</a>`:`<p class="soon">Lesson coming soon</p>`}`;d.classList.add('on');b.classList.add('on');}};}
+}
+const boot=()=>{if(!window.katex)return setTimeout(boot,50);build(T,document.getElementById('tree'));};boot();
+new ResizeObserver(()=>parent.postMessage({source:'b2b-map-height',height:Math.ceil(document.documentElement.scrollHeight)},'*')).observe(document.body);
+}
+</script></body></html>

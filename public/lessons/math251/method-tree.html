@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which method? The first-order tree</title>
+<link rel="stylesheet" href="/vendor/katex/katex.min.css">
+<script src="/vendor/katex/katex.min.js"></script>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:transparent;color:#1A1814;font:17px/1.45 Outfit,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:4px 2px 10px}
+h1{font:900 40px/1.05 Outfit,sans-serif;margin:0}
+.sub{color:#6B655A;margin:6px 0 20px;font-size:18px}
+.try{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#1A1814;color:#F6EFDC;border-radius:16px;padding:14px 16px;margin-bottom:22px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.try b{margin-right:6px}
+.try button{font:600 16px Outfit,sans-serif;background:#26231C;color:#F6EFDC;border:1px solid #3A3428;border-radius:999px;padding:8px 14px;cursor:pointer}
+.try button.on{background:linear-gradient(115deg,#8C6A1C,#E9C45A 30%,#FFF0B8 45%,#D9A93A 60%,#B8901E);color:#1A1814;border-color:transparent}
+.tree{display:grid;grid-template-columns:minmax(0,1.25fr) 90px minmax(0,1fr);row-gap:0}
+.q{background:#FFFDF7;border:2px solid #1A1814;border-radius:14px;padding:14px 18px;transition:.35s;position:relative}
+.q h3{margin:0;font:800 22px Outfit,sans-serif;display:flex;gap:10px;align-items:center}
+.q h3 .num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1A1814;color:#F6EFDC;font-size:15px}
+.q .shape{font-size:20px;margin:6px 0 2px}
+.q .look{color:#6B655A;font-size:15.5px}
+.q .why{display:none;margin-top:8px;font-weight:700;font-size:16px;padding:8px 10px;border-radius:8px}
+.yes{display:flex;align-items:center;justify-content:center;font:800 15px Outfit,system-ui,sans-serif;color:#B9B2A3;position:relative}
+.yes::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:3px dashed #CFC6B0}
+.yes span{background:#FAF6EC;padding:0 6px;position:relative}
+.m{background:#1A1814;color:#F6EFDC;border-radius:14px;padding:14px 18px;opacity:.9;transition:.35s;align-self:center}
+.m b{display:block;font-size:19px;color:#E9C45A}
+.m span{font-size:15.5px;color:#CFC6B0}
+.no{grid-column:1;height:44px;display:flex;align-items:center;padding-left:34px;font:800 15px Outfit,system-ui,sans-serif;color:#B9B2A3;position:relative}
+.no::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:3px dashed #CFC6B0}
+.gap{grid-column:2/4}
+.end{grid-column:1/4;margin-top:6px;color:#6B655A;font-size:15px}
+/* path states */
+.tree.run .q,.tree.run .m{opacity:.35}
+.q.pass{opacity:1!important;border-color:#C8553D}
+.q.pass .why{display:block;background:#FBE9E4;color:#9B3A27}
+.q.hit{opacity:1!important;border-color:#2E7D4F;box-shadow:0 0 0 4px #2E7D4F33}
+.q.hit .why{display:block;background:#E3F2E8;color:#1F5E3A}
+.m.hit{opacity:1!important;box-shadow:0 0 0 4px #E9C45A;transform:scale(1.02)}
+.no.pass{color:#C8553D}.no.pass::before{border-left:3px solid #C8553D}
+.yes.hit{color:#2E7D4F}.yes.hit::before{border-top:3px solid #2E7D4F}
+.side{margin-top:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:#FFFDF7;border:1px solid #E2D9C2;border-radius:14px;padding:14px 16px}
+.card h4{margin:0 0 6px;font:800 18px Outfit,system-ui,sans-serif}
+.vid a{display:block;color:#1A1814;font-weight:600;text-decoration:none;padding:7px 0;border-bottom:1px solid #EDE5D1}
+.vid a:last-child{border-bottom:0}
+.vid a small{display:block;color:#6B655A;font-weight:400}
+@media(max-width:760px){.try{position:static}.tree{grid-template-columns:1fr}.yes{height:34px}.yes::before{left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:3px dashed #CFC6B0}.yes.hit::before{border-left:3px solid #2E7D4F;border-top:0}.gap{display:none}.no{grid-column:1}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Which method? Walk down the tree.</h1>
+<p class="sub">Ask the questions in order. The first "yes" tells you the method. Pick an equation to watch its path.</p>
+<div class="try" id="try"><b>Try one:</b></div>
+<div class="tree" id="tree"></div>
+<p class="end" id="end"></p>
+<div class="side">
+ <div class="card"><h4>Also on the tree</h4><div id="extra"></div></div>
+</div>
+</main>
+<script>
+{
+const K=(t,d)=>{try{return katex.renderToString(t,{throwOnError:false,displayMode:!!d})}catch(e){return t}};
+const STEPS=[
+ {name:'Separable?',shape:'\\dfrac{dy}{dx}=f(x)\\,g(y)',look:'Can you pull it apart into an x-bit times a y-bit?',m:'Separate and integrate',ms:'y-stuff with dy, x-stuff with dx, integrate both sides.'},
+ {name:'Linear?',shape:"y'+P(x)\\,y=Q(x)",look:'y and y′ only to the power 1, nothing like y², yy′, sin y.',m:'Integrating factor',ms:'Multiply by e^(∫P dx), the left side becomes one derivative.'},
+ {name:'Bernoulli?',shape:"y'+P(x)\\,y=Q(x)\\,y^{n}",look:'Looks linear, except one yⁿ on the right.',m:'Put z = y^(1−n)',ms:'This turns it into a linear equation in z.'},
+ {name:'Homogeneous?',shape:"\\dfrac{dy}{dx}=F\\!\\left(\\dfrac{y}{x}\\right)",look:'Every term has the same total power of x and y.',m:'Put y = vx',ms:'It becomes separable in v and x.'},
+ {name:'Exact?',shape:'M\\,dx+N\\,dy=0,\\quad \\dfrac{\\partial M}{\\partial y}=\\dfrac{\\partial N}{\\partial x}',look:'Write it in differential form and test the two partials.',m:'Integrate back to F',ms:'∫M dx, then fill the missing y-part from N.'},
+ {name:'Not exact?',shape:'\\dfrac{\\partial M}{\\partial y}\\neq\\dfrac{\\partial N}{\\partial x}',look:'The partials don\'t match.',m:'Find an integrating factor',ms:'Multiply by μ(x) or μ(y) to make it exact.'}];
+const EX=[
+ {eq:"\\dfrac{dy}{dx}=x\\,y^{2}",at:0,why:['✓ x times y²: yes, it splits.']},
+ {eq:"y'+\\dfrac{2}{x}\\,y=x^{2}",at:1,why:['✗ The 2y/x joins x and y: it won\'t split.','✓ y and y′ to power 1 only.']},
+ {eq:"y'+y=x\\,y^{3}",at:2,why:['✗ y + xy³ won\'t split into x-bit × y-bit.','✗ The y³ breaks linear.','✓ Linear, except one y³ on the right.']},
+ {eq:"\\dfrac{dy}{dx}=\\dfrac{x^{2}+y^{2}}{xy}",at:3,why:['✗ x² + y² won\'t split.','✗ y² on top: not linear.','✗ No single yⁿ term: not Bernoulli.','✓ Every term has power 2: depends on y/x.']},
+ {eq:"(2xy+1)\\,dx+(x^{2}+3y^{2})\\,dy=0",at:4,why:['✗ Won\'t split.','✗ y² appears: not linear.','✗ Not the Bernoulli shape.','✗ Powers don\'t all match.','✓ ∂M/∂y = 2x and ∂N/∂x = 2x. Equal.']}];
+const tree=document.getElementById('tree');
+tree.innerHTML=STEPS.map((s,i)=>`<div class="q" id="q${i}"><h3><span class="num">${i+1}</span>${s.name}</h3><div class="shape">${K(s.shape)}</div><div class="look">${s.look}</div><div class="why" id="w${i}"></div></div><div class="yes" id="y${i}"><span>yes →</span></div><div class="m" id="m${i}"><b>${s.m}</b><span>${s.ms}</span></div>${i<STEPS.length-1?`<div class="no" id="n${i}">no ↓</div><div class="gap"></div>`:''}`).join('');
+document.getElementById('extra').innerHTML=`<p style="margin:0 0 8px"><b>Reducible</b>: ${K('\\dfrac{dy}{dx}=\\dfrac{ax+by+c}{px+qy+r}')}. Shift the origin to kill the constants, then it's homogeneous (step 4).</p><p style="margin:0"><b>Riccati</b>: ${K("y'=P+Qy+Ry^{2}")}. If you know one solution y₁, put y = y₁ + 1/v and it becomes linear (step 2).</p>`;
+const tr=document.getElementById('try'),end=document.getElementById('end');
+let timers=[];
+function run(k){
+  timers.forEach(clearTimeout);timers=[];
+  [...tr.querySelectorAll('button')].forEach((b,j)=>b.classList.toggle('on',j===k));
+  tree.classList.add('run');tree.querySelectorAll('.pass,.hit').forEach(e=>e.classList.remove('pass','hit'));
+  const ex=EX[k];end.textContent='';
+  ex.why.forEach((w,i)=>timers.push(setTimeout(()=>{
+    const last=i===ex.at;document.getElementById('w'+i).textContent=w;
+    document.getElementById('q'+i).classList.add(last?'hit':'pass');
+    if(last){document.getElementById('y'+i).classList.add('hit');document.getElementById('m'+i).classList.add('hit');end.innerHTML=`<b>Method:</b> ${STEPS[i].m}.`;}
+    else document.getElementById('n'+i).classList.add('pass');
+    document.getElementById('q'+i).scrollIntoView({block:'center',behavior:'smooth'});
+  },i*1100)));
+}
+EX.forEach((e,k)=>{const b=document.createElement('button');b.innerHTML=K(e.eq);b.onclick=()=>run(k);tr.appendChild(b);});
+const r=document.createElement('button');r.textContent='Clear';r.onclick=()=>{timers.forEach(clearTimeout);tree.classList.remove('run');tree.querySelectorAll('.pass,.hit').forEach(e=>e.classList.remove('pass','hit'));[...tr.querySelectorAll('button')].forEach(b=>b.classList.remove('on'));end.textContent='';};tr.appendChild(r);
+}
+</script>
+<script>new ResizeObserver(()=>parent.postMessage({source:'b2b-page-height',height:Math.ceil(document.documentElement.scrollHeight)},'*')).observe(document.body);</script>
+</body>
+</html>

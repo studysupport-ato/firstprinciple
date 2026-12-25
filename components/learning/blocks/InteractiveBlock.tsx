@@ -5,6 +5,7 @@ import type { GeoGebraInteractiveConfig, InteractiveBlock as InteractiveBlockDat
 import { ArgandPlane } from "@/components/math-viz/ArgandPlane";
 import { CrossProductScene } from "@/components/3d/CrossProductScene";
 import { GeoGebraProvider } from "@/components/learning/GeoGebraProvider";
+import { LessonPageFrame } from "./LessonPageFrame";
 
 function asVec3(value: unknown): [number, number, number] | null {
   if (!Array.isArray(value) || value.length !== 3) return null;
@@ -21,6 +22,10 @@ function isGeoGebraConfig(value: unknown): value is GeoGebraInteractiveConfig {
 export function InteractiveBlock({ provider, config }: InteractiveBlockData) {
   if (provider === "geogebra" && isGeoGebraConfig(config)) {
     return <GeoGebraProvider config={config} />;
+  }
+
+  if (provider === "custom" && config.visualizer === "page" && typeof config.page === "string") {
+    return <LessonPageFrame page={config.page} title={typeof config.title === "string" ? config.title : undefined} />;
   }
 
   if (provider === "custom" && config.visualizer === "argand-plane") {
