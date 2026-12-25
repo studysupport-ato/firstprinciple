@@ -115,8 +115,8 @@ tree.innerHTML=li(T,true);
 const K=(t)=>{try{return katex.renderToString(t,{displayMode:true,throwOnError:false})}catch(e){return t}};
 function show(id){const n=map[id];tree.querySelectorAll('button.n').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
  info.innerHTML=`<h2>${n.name}</h2><span class="lab">What it means</span><p>${n.mean}</p>${n.spot?`<span class="lab">How to spot it</span><div class="spot">${K(n.spot)}</div>`:''}${TR[n.id]?`<span class="lab">Quick trick</span><p>${TR[n.id]}</p>`:''}${LINKS[n.id]?`<a class="golink" target="_top" href="${LINKS[n.id]}">Go to lesson →</a>`:`<p class="soonl">Lesson coming soon</p>`}`}
-tree.addEventListener('click',e=>{const b=e.target.closest('button.n');if(b)show(b.dataset.id)});
-const boot=()=>{if(!window.katex)return setTimeout(boot,60);show('de');const w=document.getElementById('wrap');w.scrollLeft=(w.scrollWidth-w.clientWidth)/2};boot();
+tree.addEventListener('click',e=>{const b=e.target.closest('button.n');if(b){show(b.dataset.id);try{sessionStorage.setItem('b2b-map-sel',b.dataset.id)}catch(_){}}});
+const boot=()=>{if(!window.katex)return setTimeout(boot,60);let sel='de';try{sel=sessionStorage.getItem('b2b-map-sel')||'de'}catch(_){}show(map[sel]?sel:'de');const w=document.getElementById('wrap');w.scrollLeft=(w.scrollWidth-w.clientWidth)/2};boot();
 new ResizeObserver(()=>parent.postMessage({source:'b2b-map-height',height:Math.ceil(document.documentElement.scrollHeight)},'*')).observe(document.body);
 }
 </script>
