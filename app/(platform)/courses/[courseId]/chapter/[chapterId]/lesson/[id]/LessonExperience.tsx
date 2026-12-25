@@ -1,6 +1,7 @@
 "use client";
 
 import { ScrollMore } from "@/components/learning/ScrollMore";
+import { markLessonBackRestore, readLessonBack } from "@/components/platform/NavMemory";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronLeft, ListOrdered, Moon, Sun, X } from "lucide-react";
 import { FlagButton } from "@/components/flags/FlagButton";
@@ -263,6 +264,11 @@ export function LessonExperience({
   const isComplete = currentStep >= totalSteps - 1;
   const activeStep = uniqueSteps[currentStep] ?? initialStepNumber;
   const roadmapHref = week ? `/courses/${courseId}/roadmap/week/${week}` : `/courses/${courseId}/roadmap`;
+  // The back arrow returns to wherever the student opened this lesson from (topic page, course map...).
+  const [backHref, setBackHref] = useState(roadmapHref);
+  useEffect(() => {
+    setBackHref(readLessonBack(courseId) ?? roadmapHref);
+  }, [courseId, roadmapHref]);
   const weekLabel = week ? `Week ${week.replace("w", "")}` : "Week";
   const sectionLabel = formatSectionLabel(lesson.chapterId);
 
@@ -514,8 +520,9 @@ export function LessonExperience({
         </span>
       ) : (
         <Link
-          href={roadmapHref}
+          href={backHref}
           onClick={() => {
+            markLessonBackRestore();
             // A finished lesson opens on step 1 next time.
             saveLessonMemory(lesson.id, { max: totalSteps - 1, last: 0 });
             accountSave.current.pending = null;
@@ -585,8 +592,9 @@ export function LessonExperience({
       <header className="z-20 flex h-9 flex-shrink-0 items-center border-b border-[#E3DED3] bg-white px-3 md:h-12 md:px-6">
         <div className="flex min-w-0 items-center gap-2">
           <Link
-            href={roadmapHref}
-            aria-label="Back to course roadmap"
+            href={backHref}
+            onClick={markLessonBackRestore}
+            aria-label="Back to where you came from"
             className="flex h-8 w-8 shrink-0 items-center text-[#333333] transition-colors hover:text-[#111111]"
           >
             <ChevronLeft size={18} />

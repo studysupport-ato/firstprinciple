@@ -7,6 +7,7 @@ import Link from "next/link";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { BrandLogo } from "@/components/branding/BrandLogo";
 import { Sidebar } from "@/components/platform/Sidebar";
+import { NavMemory } from "@/components/platform/NavMemory";
 import { PreviewToolbar } from "@/components/platform/PreviewToolbar";
 import { OnboardingTour } from "@/components/platform/OnboardingTour";
 import { ProfileCompletionModal } from "@/components/platform/ProfileCompletionModal";
@@ -120,6 +121,10 @@ export default function PlatformLayout({
         }`}
         onClick={() => setMobileNavOpen(false)}
       />
+
+      <Suspense fallback={null}>
+        <NavMemory />
+      </Suspense>
 
       <main
         className={`relative min-h-screen w-full min-w-0 flex-1 transition-[margin] duration-500 ease-in-out md:pb-0 ${inLesson ? "pb-0" : "pb-[80px]"} ${sidebarCollapsed ? "md:ml-[68px]" : "md:ml-[220px]"}`}
