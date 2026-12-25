@@ -132,7 +132,7 @@ export interface QuizBlock extends BaseContentBlock {
 
 /** One line on an animated-equations board: words ("tx"), maths ("ln"), the caveat box ("cv") or the tap-to-explore panel ("ex"). */
 export interface EquationRow {
-  k: "tx" | "ln" | "cv" | "ex" | "fl" | "pr";
+  k: "tx" | "ln" | "cv" | "ex" | "fl" | "pr" | "tm";
   txt?: string;
   tex?: string;
   /** What the voice-over says while this line appears. */
@@ -153,6 +153,10 @@ export interface EquationRow {
   say2?: string;
   /** Procedure rows ("pr"): the working, one line at a time, each with the reason for the move. */
   lines?: { tex: string; why?: string }[];
+  /** Term-check rows ("tm"): the equation split into parts; checked parts get a ✓ or ✗ and a short reason under an arrow. */
+  parts?: { tex: string; ok?: boolean; why?: string }[];
+  verdict?: string;
+  verdictOk?: boolean;
 }
 
 export interface EquationStep {
@@ -187,6 +191,8 @@ export interface EquationsBlock extends BaseContentBlock {
   caveat?: { yes: string[]; no: string[] };
   /** Folder of voice clips, named "<step>-<row>.mp3". */
   audio?: string;
+  /** A rules card kept beside the lesson (above it on phones) for quick reference. Items may hold $maths$. */
+  rules?: { title: string; items: string[] };
 }
 
 export type ContentBlock =

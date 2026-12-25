@@ -4,6 +4,7 @@ import katex from "katex";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FlipRow } from "./FlipRow";
 import { ProcedureRow } from "./ProcedureRow";
+import { TermRow } from "./TermRow";
 import type { EquationPick, EquationRow, EquationsBlock as EquationsBlockData } from "@/lib/content/types/lesson";
 
 // Maths animated straight onto the lesson page. Lines appear one at a time; with the voice on,
@@ -51,7 +52,7 @@ function PickPanel({ names, picks, fallback }: { names: string[]; picks?: Record
   );
 }
 
-export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback, caveat, audio }: EquationsBlockData) {
+export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback, caveat, audio, rules }: EquationsBlockData) {
   const [step, setStep] = useState(0);
   const [shown, setShown] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -231,6 +232,12 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
           <FlipRow a={row.a} b={row.b} result={row.result} note={row.note} note2={row.note2} flipped={Boolean(flips[j])} onFlip={(to) => setFlips((f) => ({ ...f, [j]: to }))} />
         </div>
       );
+    if (row.k === "tm" && row.parts)
+      return (
+        <div key={`${step}-${j}`} className={cls}>
+          <TermRow parts={row.parts} verdict={row.verdict} verdictOk={row.verdictOk} run={playing ? (j < shown ? 1 : 0) : 0} />
+        </div>
+      );
     if (row.k === "pr" && row.lines)
       return (
         <div key={`${step}-${j}`} className={cls}>
@@ -264,8 +271,21 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
     return null;
   };
 
+  const rulesCard = rules ? (
+    <details className="eqa-rules" open>
+      <summary>{rules.title}</summary>
+      <ol>
+        {rules.items.map((item, i) => (
+          <li key={i} dangerouslySetInnerHTML={{ __html: item.replace(/\$([^$]+)\$/g, (_, t: string) => renderTex(t, false)) }} />
+        ))}
+      </ol>
+    </details>
+  ) : null;
+
   return (
-    <div className="eqa">
+    <div className={`eqa${rules ? " eqa-hasrules" : ""}`}>
+      {rulesCard}
+      <div className="eqa-main">
       {title && <h3 className="eqa-title">{title}</h3>}
       {intro && <p className="eqa-intro" dangerouslySetInnerHTML={{ __html: intro }} />}
       {grid && (
@@ -334,6 +354,7 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
       <p className="eqa-count">
         STEP {step + 1} OF {steps.length}
       </p>
+      </div>
     </div>
   );
 }

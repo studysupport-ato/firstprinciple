@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollMore } from "@/components/learning/ScrollMore";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronLeft, ListOrdered, Moon, Sun, X } from "lucide-react";
 import { FlagButton } from "@/components/flags/FlagButton";
@@ -734,6 +735,7 @@ export function LessonExperience({
                     </div>
                   ) : null}
                 </div>
+                <ScrollMore />
               </div>
               {hasSidePane ? (
                 <aside
@@ -753,8 +755,10 @@ export function LessonExperience({
                     questionsById={stepQuestionsById}
                     deferGeoGebra
                   />
+                  <ScrollMore />
                 </aside>
               ) : null}
+              {!visualizerPage ? <ScrollMore className="lg:hidden" /> : null}
             </div>
             {renderNavigation()}
           </section>
