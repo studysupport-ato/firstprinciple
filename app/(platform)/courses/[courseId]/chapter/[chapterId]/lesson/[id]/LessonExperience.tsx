@@ -714,7 +714,7 @@ export function LessonExperience({
                   hasSidePane ? (hasSideVisualizer ? "lg:flex-[5]" : hasVisualizerFit ? "lg:flex-[3]" : "lg:flex-[11]") : "flex-1"
                 }`}
               >
-                <div className={`lesson-guided-content mr-auto ${hasVisualizerFit || hasSideVisualizer || blueprint ? "max-w-none w-full" : "max-w-[680px]"}`}>
+                <div className={`lesson-guided-content mr-auto ${hasVisualizerFit || hasSideVisualizer || blueprint || activeBlocks.some((block) => block.type === "equations") ? "max-w-none w-full" : "max-w-[680px]"}`}>
                   {loadingStep !== null ? (
                     <p role="status" className="mb-4 rounded-xl border border-[#D9D4C7] bg-white/80 px-4 py-3 text-sm">
                       Loading step {effectiveSteps.findIndex(({ step }) => step === loadingStep) + 1}…
