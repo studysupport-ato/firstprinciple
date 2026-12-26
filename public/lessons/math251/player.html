@@ -116,11 +116,17 @@ ol.plain{text-align:left;max-width:680px;margin:8px auto 0;font-size:22px;line-h
 .sw{width:14px;height:14px;border-radius:3px;display:inline-block}.sw.b{background:#1F6FA8}.sw.g{background:#2E7D4F}
 .pair{display:flex;justify-content:center;gap:60px;font-size:30px;flex-wrap:wrap}.pair>div{display:flex;flex-direction:column;align-items:center;gap:4px}.pair em{font:16px Georgia,serif;font-style:normal}
 svg.graph{width:420px;max-width:100%;height:auto;align-self:center}
-body.embed{display:block;height:auto;background-color:#FAF6EC}
+body.embed{display:flex;flex-direction:column;height:100vh;background-color:#FAF6EC}
 body.embed nav,body.embed #menu,body.embed #lt{display:none}
-body.embed .wrap{overflow:visible}
-body.embed main{min-height:480px;display:flex;flex-direction:column;justify-content:center}
-body.embed footer{position:static}
+body.embed .wrap{flex:1;min-height:0;overflow-y:auto}
+body.embed header,body.embed main{max-width:none;padding-left:clamp(16px,4vw,64px);padding-right:clamp(16px,4vw,64px)}
+body.embed main{display:flex;flex-direction:column;justify-content:center}
+body.embed main>*{width:100%}
+body.embed footer{flex:none}
+body.embed .tblwrap{max-height:none;width:100%;max-width:1200px;margin:0 auto}
+body.embed .tbl{width:100%;table-layout:fixed;font-size:clamp(17px,1.3vw,21px)}
+@media(min-width:1200px){body.embed .note{max-width:1000px;font-size:24px}body.embed .math{font-size:32px}body.embed h1{font-size:46px}}
+body.embed main{justify-content:safe center}
 </style>
 </head>
 <body>

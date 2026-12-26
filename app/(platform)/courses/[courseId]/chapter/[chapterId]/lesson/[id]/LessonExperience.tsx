@@ -399,7 +399,13 @@ export function LessonExperience({
   const hasSidePane = !hasGeoSide && (hasSideBlocks || hasQuiz);
   const hasVisualizerFit = activeBlocks.some((block) => block.type === "visualizer" && !isCanvasSource(block.source) && (blueprint || block.fit));
   // A page that is only a visualizer runs edge to edge, with no padding or card around it.
-  const visualizerPage = hasVisualizerFit && !hasSidePane && activeBlocks.every((block) => block.type === "visualizer");
+  // A lesson that is one full lesson player page fills the whole lesson area.
+  const playerBlock = activeBlocks.length === 1 && activeBlocks[0].type === "interactive" ? activeBlocks[0] : null;
+  const playerSrc = (() => {
+    const page = (playerBlock as { config?: { page?: unknown } } | null)?.config?.page;
+    return typeof page === "string" && /^\/lessons\/[\w/-]+\/player\.html\?l=[\w-]+$/.test(page) ? page : null;
+  })();
+  const visualizerPage = Boolean(playerSrc) || (hasVisualizerFit && !hasSidePane && activeBlocks.every((block) => block.type === "visualizer"));
   // A visualizer in the right-hand card: the text column keeps most of the width.
   const hasSideVisualizer = activeBlocks.some((block) => block.type === "visualizer" && block.pane === "side");
 
@@ -700,6 +706,9 @@ export function LessonExperience({
               ))}
             </div>
             <div className={`flex min-h-0 flex-1 flex-col ${visualizerPage ? "gap-0 overflow-hidden p-0" : "gap-4 overflow-y-auto overscroll-contain touch-pan-y px-4 pb-20 pt-4 md:px-10 md:py-8 lg:flex-row lg:gap-8 lg:overflow-hidden lg:px-14 lg:py-8"}`}>
+              {playerSrc ? (
+                <iframe key={playerSrc} src={playerSrc} title="Lesson" className="block min-h-0 w-full flex-1 border-0" />
+              ) : (
               <div
                 className={`min-w-0 shrink-0 lg:min-h-0 lg:shrink lg:overflow-y-auto lg:overscroll-contain ${
                   hasSidePane ? (hasSideVisualizer ? "lg:flex-[5]" : hasVisualizerFit ? "lg:flex-[3]" : "lg:flex-[11]") : "flex-1"
@@ -745,7 +754,8 @@ export function LessonExperience({
                 </div>
                 <ScrollMore />
               </div>
-              {hasSidePane ? (
+              )}
+              {hasSidePane && !playerSrc ? (
                 <aside
                   aria-label="Notes"
                   className={`lesson-side-card lesson-guided-content min-w-0 shrink-0 rounded-2xl border p-5 lg:min-h-0 lg:shrink lg:overflow-y-auto lg:overscroll-contain ${
