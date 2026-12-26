@@ -1,6 +1,7 @@
 "use client";
 
 import katex from "katex";
+import { inlineTex } from "./inlineTex";
 import { useEffect, useState } from "react";
 
 // A derivative and its integral on one line: the arrow turns round to switch between them.
@@ -50,7 +51,7 @@ export function FlipRow({ a, b, result, note, note2, flipped, onFlip }: { a: str
         <span className="hl" dangerouslySetInnerHTML={{ __html: tex(b) }} />
       </div>
       {result && <div className={`eqa-fres${settled ? " eqa-on" : ""}`} dangerouslySetInnerHTML={{ __html: display(result) }} />}
-      {(note || note2) && <p className="eqa-fnote" dangerouslySetInnerHTML={{ __html: (settled ? note2 : note) ?? "" }} />}
+      {(note || note2) && <p className="eqa-fnote" dangerouslySetInnerHTML={{ __html: inlineTex((settled ? note2 : note) ?? "") }} />}
       <div className="eqa-seg" role="group" aria-label="Flip between differentiation and integration">
         <button type="button" aria-pressed={!flipped} onClick={() => onFlip(false)}>Differentiate</button>
         <span aria-hidden="true">⇄</span>

@@ -1,6 +1,7 @@
 "use client";
 
 import katex from "katex";
+import { inlineTex } from "./inlineTex";
 import { useEffect, useRef, useState } from "react";
 
 // An equation tested term by term: each checked term gets an arrow, a ✓ or ✗, and a short reason,
@@ -42,7 +43,7 @@ export function TermRow({ parts, verdict, verdictOk, run }: { parts: { tex: stri
               {p.ok !== undefined && (
                 <span className={`eqa-tag${shown ? " eqa-on" : ""}`}>
                   <span className="eqa-arrow" aria-hidden="true">↑</span>
-                  <b>{p.ok ? "✓" : "✗"}</b> {p.why}
+                  <b>{p.ok ? "✓" : "✗"}</b> <span dangerouslySetInnerHTML={{ __html: inlineTex(p.why ?? "") }} />
                 </span>
               )}
             </div>

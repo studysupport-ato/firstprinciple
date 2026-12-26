@@ -1,6 +1,7 @@
 "use client";
 
 import katex from "katex";
+import { inlineTex } from "./inlineTex";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // The D/I table for integration by parts: one column is differentiated down, the other is
@@ -108,7 +109,7 @@ export function DiTableRow({ d, i, stop, result, note, run }: { d: string[]; i: 
           ))}
         </svg>
       </div>
-      {note && <p className="eqa-di-note" dangerouslySetInnerHTML={{ __html: note }} />}
+      {note && <p className="eqa-di-note" dangerouslySetInnerHTML={{ __html: inlineTex(note) }} />}
       {result && <div className={`eqa-fres${n > arrows ? " eqa-on" : ""}`} dangerouslySetInnerHTML={{ __html: display(result) }} />}
       <button type="button" className="eqa-replay" onClick={play}>
         Replay the table

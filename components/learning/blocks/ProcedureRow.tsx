@@ -1,6 +1,7 @@
 "use client";
 
 import katex from "katex";
+import { inlineTex } from "./inlineTex";
 import { useEffect, useRef, useState } from "react";
 
 // The working behind an answer: each line appears under the last, with the reason for the move
@@ -35,7 +36,7 @@ export function ProcedureRow({ lines, run }: { lines: { tex: string; why?: strin
         <div key={i} className={`eqa-pline${i < n ? " eqa-on" : ""}${i === n - 1 ? " eqa-pnew" : ""}`}>
           {i > 0 && (
             <div className="eqa-pwhy">
-              <span aria-hidden="true">↓</span> {line.why}
+              <span aria-hidden="true">↓</span> <span dangerouslySetInnerHTML={{ __html: inlineTex(line.why ?? "") }} />
             </div>
           )}
           <div className="eqa-eq" dangerouslySetInnerHTML={{ __html: tex(line.tex) }} />

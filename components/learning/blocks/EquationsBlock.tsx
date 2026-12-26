@@ -1,6 +1,7 @@
 "use client";
 
 import katex from "katex";
+import { inlineTex } from "./inlineTex";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FlipRow } from "./FlipRow";
 import { ProcedureRow } from "./ProcedureRow";
@@ -41,12 +42,12 @@ function PickPanel({ names, picks, fallback }: { names: string[]; picks?: Record
       <div className="eqa-part">
         <h4>Derivative</h4>
         {pick.derivative && <div className="eqa-eq" dangerouslySetInnerHTML={{ __html: renderTex(pick.derivative) }} />}
-        {pick.derivativeNote && <p className="eqa-no">{pick.derivativeNote}</p>}
+        {pick.derivativeNote && <p className="eqa-no" dangerouslySetInnerHTML={{ __html: inlineTex(pick.derivativeNote) }} />}
       </div>
       <div className="eqa-part">
         <h4>Integral</h4>
         {pick.integral && <div className="eqa-eq" dangerouslySetInnerHTML={{ __html: renderTex(pick.integral) }} />}
-        {pick.integralNote && <p className="eqa-no">{pick.integralNote}</p>}
+        {pick.integralNote && <p className="eqa-no" dangerouslySetInnerHTML={{ __html: inlineTex(pick.integralNote) }} />}
         {pick.ok && <p className="eqa-ok">{pick.ok}</p>}
       </div>
     </div>
@@ -251,7 +252,7 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
           <ProcedureRow lines={row.lines} run={playing ? (j < shown ? 1 : 0) : 0} />
         </div>
       );
-    if (row.k === "tx") return <div key={j} className={cls} dangerouslySetInnerHTML={{ __html: row.txt ?? "" }} />;
+    if (row.k === "tx") return <div key={j} className={cls} dangerouslySetInnerHTML={{ __html: inlineTex(row.txt ?? "") }} />;
     if (row.k === "cv" && caveat)
       return (
         <div key={j} className={cls}>
@@ -294,7 +295,7 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
       {rulesCard}
       <div className="eqa-main">
       {title && <h3 className="eqa-title">{title}</h3>}
-      {intro && <p className="eqa-intro" dangerouslySetInnerHTML={{ __html: intro }} />}
+      {intro && <p className="eqa-intro" dangerouslySetInnerHTML={{ __html: inlineTex(intro) }} />}
       {grid && (
         <div className="eqa-wrap" ref={wrapRef}>
           <div className="eqa-grid" style={{ gridTemplateColumns: `72px repeat(${grid.rows[0]?.cells.length ?? 3}, minmax(0,1fr))` }}>
