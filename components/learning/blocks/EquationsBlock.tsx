@@ -4,6 +4,7 @@ import katex from "katex";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FlipRow } from "./FlipRow";
 import { ProcedureRow } from "./ProcedureRow";
+import { DiTableRow } from "./DiTableRow";
 import { TermRow } from "./TermRow";
 import type { EquationPick, EquationRow, EquationsBlock as EquationsBlockData } from "@/lib/content/types/lesson";
 
@@ -236,6 +237,12 @@ export function EquationsBlock({ title, intro, grid, steps, picks, pickFallback,
       return (
         <div key={`${step}-${j}`} className={cls}>
           <TermRow parts={row.parts} verdict={row.verdict} verdictOk={row.verdictOk} run={playing ? (j < shown ? 1 : 0) : 0} />
+        </div>
+      );
+    if (row.k === "di" && row.d && row.i)
+      return (
+        <div key={`${step}-${j}`} className={cls}>
+          <DiTableRow d={row.d} i={row.i} stop={row.stop} result={row.result} note={row.note} run={playing ? (j < shown ? 1 : 0) : 0} />
         </div>
       );
     if (row.k === "pr" && row.lines)

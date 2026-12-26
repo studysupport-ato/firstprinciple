@@ -132,7 +132,7 @@ export interface QuizBlock extends BaseContentBlock {
 
 /** One line on an animated-equations board: words ("tx"), maths ("ln"), the caveat box ("cv") or the tap-to-explore panel ("ex"). */
 export interface EquationRow {
-  k: "tx" | "ln" | "cv" | "ex" | "fl" | "pr" | "tm";
+  k: "tx" | "ln" | "cv" | "ex" | "fl" | "pr" | "tm" | "di";
   txt?: string;
   tex?: string;
   /** What the voice-over says while this line appears. */
@@ -157,6 +157,11 @@ export interface EquationRow {
   parts?: { tex: string; ok?: boolean; why?: string }[];
   verdict?: string;
   verdictOk?: boolean;
+  /** D/I table rows ("di"): the column to differentiate and the column to integrate, top to bottom. */
+  d?: string[];
+  i?: string[];
+  /** End with a straight arrow: the last product stays as an integral. */
+  stop?: boolean;
 }
 
 export interface EquationStep {
