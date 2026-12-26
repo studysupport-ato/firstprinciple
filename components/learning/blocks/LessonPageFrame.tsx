@@ -17,6 +17,6 @@ export function LessonPageFrame({ page, title }: { page: string; title?: string 
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
-  if (!/^\/lessons\/[\w/-]+\.html$/.test(page)) return null;
+  if (!/^\/lessons\/[\w/-]+\.html(\?[\w=&-]+)?$/.test(page)) return null;
   return <iframe ref={frame} src={page} title={title ?? "Lesson visual"} className="block w-full rounded-2xl border-0" style={{ height }} />;
 }

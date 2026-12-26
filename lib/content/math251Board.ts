@@ -48,7 +48,6 @@ export const MATH251_BOARD: BoardFamily[] = [
           { id: "math251-w1-ode-pde", name: "ODE or PDE", hint: "count the bottoms" },
           { id: "math251-w1-order", name: "Order and degree", hint: "highest derivative" },
           { id: "math251-w1-linear", name: "Linear", hint: "the three rules" },
-          { id: "math251-w1-homogeneous", name: "Homogeneous", hint: "two meanings" },
         ],
       },
       {
