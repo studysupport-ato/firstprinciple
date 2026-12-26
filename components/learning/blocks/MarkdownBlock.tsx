@@ -50,7 +50,43 @@ function isTableDivider(line: string) {
 function renderTable(lines: string[], key: string) {
   const headers = splitTableRow(lines[0]);
   const rows = lines.slice(2).map(splitTableRow);
-  return <div key={key} className="my-5 overflow-x-auto"><table className="min-w-full border-collapse text-left text-sm"><thead><tr>{headers.map((header, index) => <th key={`${key}-h-${index}`} className="border border-[#D9D9D9] bg-[#F7F7F8] px-3 py-2 font-semibold text-[#111111]">{inlineContent(header, `${key}-header-${index}`)}</th>)}</tr></thead><tbody>{rows.map((row, rowIndex) => <tr key={`${key}-r-${rowIndex}`}>{headers.map((_, columnIndex) => <td key={`${key}-c-${rowIndex}-${columnIndex}`} className="border border-[#E5E5E5] px-3 py-2 text-[#444444]">{inlineContent(row[columnIndex] ?? "", `${key}-cell-${rowIndex}-${columnIndex}`)}</td>)}</tr>)}</tbody></table></div>;
+  // A row with only a bold first cell (e.g. "**Squares and products**") is a section heading:
+  // it spans the whole table and sits in the middle.
+  const isGroup = (row: string[]) => /^\*\*[^*]+\*\*$/.test(row[0] ?? "") && row.slice(1).every((cell) => !cell);
+  return (
+    <div key={key} className="md-table my-5 overflow-x-auto rounded-xl border-2 border-[#1A1814]">
+      <table className="min-w-full border-collapse text-left text-[15px]">
+        <thead>
+          <tr>
+            {headers.map((header, index) => (
+              <th key={`${key}-h-${index}`} className="border-b-2 border-r border-[#1A1814] border-r-[#3A3428] bg-[#1A1814] px-4 py-2.5 font-bold text-[#F6EFDC] last:border-r-0">
+                {inlineContent(header, `${key}-header-${index}`)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, rowIndex) =>
+            isGroup(row) ? (
+              <tr key={`${key}-r-${rowIndex}`} className="md-group">
+                <td colSpan={headers.length} className="border-y-2 border-[#1A1814] bg-[#F3E2A8] px-4 py-2 text-center text-[15px] font-black uppercase tracking-[0.08em] text-[#1A1814]">
+                  {inlineContent((row[0] ?? "").replace(/^\*\*|\*\*$/g, ""), `${key}-g-${rowIndex}`)}
+                </td>
+              </tr>
+            ) : (
+              <tr key={`${key}-r-${rowIndex}`} className="odd:bg-[#FFFDF7] even:bg-[#F6F0E1]">
+                {headers.map((_, columnIndex) => (
+                  <td key={`${key}-c-${rowIndex}-${columnIndex}`} className="border border-[#CFC6B0] px-4 py-2.5 text-[#26231C] first:border-l-0 last:border-r-0">
+                    {inlineContent(row[columnIndex] ?? "", `${key}-cell-${rowIndex}-${columnIndex}`)}
+                  </td>
+                ))}
+              </tr>
+            ),
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 const CARD_TINTS = ["blue", "green", "rose", "violet", "amber"] as const;

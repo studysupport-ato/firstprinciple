@@ -443,6 +443,15 @@ input, textarea, select, [contenteditable="true"] { caret-color: auto; }
 .eqa .eqa-far svg { width: 3.2em; height: .6em; overflow: visible; }
 .eqa .eqa-far path { fill: none; stroke: currentColor; stroke-width: 1.6; }
 .eqa .eqa-far.eqa-fi { color: var(--eqa-coral) !important; }
+.eqa .eqa-fline { display: flex; align-items: center; justify-content: center; gap: .45em; flex-wrap: nowrap; min-height: 110px; font-size: clamp(20px, 5.6vw, 30px); white-space: nowrap; }
+.eqa .eqa-fc2 { opacity: 0; max-width: 0; overflow: hidden; transition: opacity .45s ease .25s, max-width .5s ease; }
+.eqa .eqa-fc2.eqa-on { opacity: 1; max-width: 3em; }
+.eqa .eqa-fturn svg { transition: transform .6s cubic-bezier(.5,0,.3,1); transform-origin: 50% 50%; }
+.eqa .eqa-fturn.eqa-fleft svg { transform: scaleX(-1); }
+.eqa .eqa-fturn { transition: color .4s ease; }
+.eqa .eqa-flabel { animation: eqa-label-in .45s ease both; }
+@keyframes eqa-label-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .eqa .eqa-fturn svg, .eqa .eqa-fc2 { transition: none; } .eqa .eqa-flabel { animation: none; } }
 .eqa .eqa-fres { font-size: clamp(18px, 5vw, 26px); opacity: 0; transform: translateY(8px); transition: opacity .6s ease, transform .6s ease; min-height: 2.6em; }
 .eqa .eqa-fres.eqa-on { opacity: 1; transform: none; }
 .eqa .eqa-fnote { font-size: 17px; margin: 2px 0 10px; min-height: 2.4em; }
