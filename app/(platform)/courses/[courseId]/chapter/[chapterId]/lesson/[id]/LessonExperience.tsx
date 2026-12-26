@@ -9,6 +9,7 @@ import { courseCodeLabel } from "@/lib/flags/shared";
 import Link from "next/link";
 import { completeDay, saveLessonPosition, startDay } from "@/lib/progress";
 import { LessonRenderer } from "@/components/learning/LessonRenderer";
+import { B2BStage } from "@/components/learning/B2BStage";
 import { isBoardSource, isCanvasSource } from "@/components/learning/blocks/VisualizerBlock";
 import { LessonSideContext } from "@/components/learning/LessonContext";
 import { readLessonMemory, saveLessonMemory } from "@/components/learning/lessonMemory";
@@ -277,6 +278,11 @@ export function LessonExperience({
     [blocksByStep, activeStep],
   );
   const activeLesson = useMemo(() => ({ ...lesson, blocks: activeBlocks }), [lesson, activeBlocks]);
+  // Steps made for the Back2Basics lesson library are drawn by it, straight into the page.
+  const b2bStep =
+    activeBlocks.length > 0 &&
+    activeBlocks.some((block) => block.render === "b2b") &&
+    activeBlocks.every((block) => ["heading", "markdown", "equations", "quiz", "diagram", "visualizer"].includes(block.type));
 
   // After-lesson check: a board whose source carries data-b2b-check (always on the lesson's last step)
   // must be finished before the day can be completed. The board runs in a sandboxed iframe and reports
@@ -303,7 +309,7 @@ export function LessonExperience({
   const completeLocked = isComplete && checkOnStep && !checkDone && !completedBefore && !preview && !testingMode;
 
   const blueprint = BLUEPRINT_WEEKS.includes(lesson.weekId);
-  const baseTheme = themeForStep(activeBlocks, darkMode, blueprint);
+  const baseTheme = themeForStep(activeBlocks, darkMode && !b2bStep, blueprint);
   // A visualizer with a page to itself: the whole page takes the visualizer's own background colour.
   const pageVisualizer = activeBlocks.length > 0 && activeBlocks.every((block) => block.type === "visualizer") ? activeBlocks[0] : null;
   // The visualizer reports its colour as it changes (a board turns green for an analogy, purple to check);
@@ -396,7 +402,7 @@ export function LessonExperience({
   // Split layout: blocks marked pane "side" (and quiz feedback) fill the right-hand card.
   const hasSideBlocks = activeBlocks.some((block) => block.pane === "side");
   const hasQuiz = activeBlocks.some((block) => block.type === "quiz");
-  const hasSidePane = !hasGeoSide && (hasSideBlocks || hasQuiz);
+  const hasSidePane = !b2bStep && !hasGeoSide && (hasSideBlocks || hasQuiz);
   const hasVisualizerFit = activeBlocks.some((block) => block.type === "visualizer" && !isCanvasSource(block.source) && (blueprint || block.fit));
   // A page that is only a visualizer runs edge to edge, with no padding or card around it.
   // A lesson that is one full lesson player page fills the whole lesson area.
@@ -421,6 +427,7 @@ export function LessonExperience({
       setAnsweredQuizzes((prev) => (prev.has(blockId) ? prev : new Set([...prev, blockId])));
     }
   }, [lesson.id]);
+  const onB2BQuizDone = useCallback((blockId: string) => reportQuiz(blockId, true), [reportQuiz]);
   const quizIds = activeBlocks.filter((block) => block.type === "quiz").map((block) => block.id);
   const quizPending = !preview && quizIds.some((id) => !quizDone[id] && !answeredQuizzes.has(id));
 
@@ -497,7 +504,7 @@ export function LessonExperience({
   const renderNavigation = () => (
     <nav
       aria-label="Lesson steps"
-      className="lesson-nav flex min-h-14 flex-shrink-0 items-center justify-between gap-3 px-3 py-3 md:px-6"
+      className={`lesson-nav flex min-h-14 flex-shrink-0 items-center justify-between gap-3 px-3 py-3 md:px-6 ${b2bStep ? "flex-wrap max-[860px]:gap-2 max-[860px]:py-2" : ""}`}
     >
       <button
         type="button"
@@ -507,6 +514,7 @@ export function LessonExperience({
       >
         <ChevronLeft size={16} /> Previous
       </button>
+      {b2bStep ? <div id="lesson-board-controls" className="b2bv-ctl max-[860px]:order-first" /> : null}
       {!isComplete ? (
         <button
           type="button"
@@ -714,7 +722,7 @@ export function LessonExperience({
                   hasSidePane ? (hasSideVisualizer ? "lg:flex-[5]" : hasVisualizerFit ? "lg:flex-[3]" : "lg:flex-[11]") : "flex-1"
                 }`}
               >
-                <div className={`lesson-guided-content mr-auto ${hasVisualizerFit || hasSideVisualizer || blueprint || activeBlocks.some((block) => block.type === "equations") ? "max-w-none w-full" : "max-w-[680px]"}`}>
+                <div className={`lesson-guided-content mr-auto ${b2bStep || hasVisualizerFit || hasSideVisualizer || blueprint || activeBlocks.some((block) => block.type === "equations") ? "max-w-none w-full" : "max-w-[680px]"}`}>
                   {loadingStep !== null ? (
                     <p role="status" className="mb-4 rounded-xl border border-[#D9D4C7] bg-white/80 px-4 py-3 text-sm">
                       Loading step {effectiveSteps.findIndex(({ step }) => step === loadingStep) + 1}…
@@ -734,6 +742,9 @@ export function LessonExperience({
                       ) : null}
                     </div>
                   ) : null}
+                  {b2bStep ? (
+                    <B2BStage blocks={activeBlocks} controlsId="lesson-board-controls" onQuizDone={onB2BQuizDone} />
+                  ) : (
                   <LessonRenderer
                     lesson={activeLesson}
                     step={activeStep}
@@ -745,6 +756,7 @@ export function LessonExperience({
                     deferGeoGebra
                     onFullscreenChange={setBoardFullscreen}
                   />
+                  )}
                   {isComplete ? (
                     <div className="mt-4 flex flex-col gap-4">
                       <LessonVideo resources={supplementaryResources} />

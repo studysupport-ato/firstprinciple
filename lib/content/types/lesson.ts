@@ -13,7 +13,8 @@ export type ContentBlockType =
   | "question"
   | "markdown"
   | "quiz"
-  | "equations";
+  | "equations"
+  | "diagram";
 
 interface BaseContentBlock {
   id: string;
@@ -21,6 +22,8 @@ interface BaseContentBlock {
   step?: number;
   /** Which half of a split lesson step the block sits in. Blocks default to "main" (left). */
   pane?: "main" | "side";
+  /** "b2b": drawn by the Back2Basics lesson library (boards that build up row by row, tests with worked answers). */
+  render?: "b2b";
 }
 
 export interface TextBlock extends BaseContentBlock {
@@ -200,6 +203,14 @@ export interface EquationsBlock extends BaseContentBlock {
   rules?: { title: string; items: string[] };
 }
 
+/** A drawn picture for a lesson step: HTML/SVG with $maths$ or data-tex spans. Shown beside the board when side is set. */
+export interface DiagramBlock extends BaseContentBlock {
+  type: "diagram";
+  html: string;
+  side?: boolean;
+  anim?: "car";
+}
+
 export type ContentBlock =
   | TextBlock
   | MathBlock
@@ -213,7 +224,8 @@ export type ContentBlock =
   | QuestionBlock
   | MarkdownBlock
   | QuizBlock
-  | EquationsBlock;
+  | EquationsBlock
+  | DiagramBlock;
 
 export interface Lesson {
   /** Internal content record representing a canonical Course -> Week -> Day. */
