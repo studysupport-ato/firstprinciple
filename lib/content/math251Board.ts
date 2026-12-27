@@ -68,14 +68,54 @@ export const MATH251_BOARD: BoardFamily[] = [
     heading: "First order",
     week: "Week 2",
     rows: [
-      { label: "Separable", tiles: [{ id: "math251-separable", name: "Separable", hint: "split and integrate" }] },
-      { label: "Homogeneous", tiles: [{ id: "math251-homogeneous-substitution", name: "Homogeneous", hint: "put y = vx" }] },
-      { label: "Reducible", tiles: [soon("Reducible", "shift the origin")] },
-      { label: "Linear", tiles: [{ id: "math251-integrating-factor", name: "Linear", hint: "integrating factor" }] },
-      { label: "Bernoulli", tiles: [{ id: "math251-bernoulli", name: "Bernoulli", hint: "z = y^(1−n)" }] },
-      { label: "Riccati", tiles: [soon("Riccati", "y = y₁ + 1/v")] },
-      { label: "Exact", tiles: [{ id: "math251-exact", name: "Exact", hint: "integrate back to F" }] },
-      { label: "Not exact", tiles: [{ id: "math251-non-exact", name: "Not exact", hint: "find the factor" }] },
+      {
+        label: "Integrate and separate",
+        tiles: [
+          { id: "math251-w2-direct", name: "Direct integration", hint: "dy/dx = f(x)" },
+          { id: "math251-w2-sep", name: "Separable", hint: "split and integrate" },
+          { id: "math251-w2-sep-ivp", name: "With a starting value", hint: "find C" },
+          { id: "math251-w2-sep-app", name: "Growth, decay, cooling", hint: "separable in real life" },
+        ],
+      },
+      {
+        label: "Homogeneous",
+        tiles: [
+          { id: "math251-w2-hom-sub", name: "Where y = vx comes from", hint: "one power everywhere" },
+          { id: "math251-w2-hom-solve", name: "Solving", hint: "becomes separable" },
+          { id: "math251-w2-reducible", name: "Reducible", hint: "shift the origin" },
+        ],
+      },
+      {
+        label: "Linear",
+        tiles: [
+          { id: "math251-w2-lin-if", name: "The integrating factor", hint: "μ = e^∫P" },
+          { id: "math251-w2-lin-solve", name: "The recipe", hint: "d(μy) = μQ" },
+          { id: "math251-w2-lin-app", name: "Tank and LR circuit", hint: "linear in real life" },
+        ],
+      },
+      {
+        label: "Substitutions",
+        tiles: [
+          { id: "math251-w2-bern-sub", name: "Bernoulli", hint: "z = y^(1−n)" },
+          { id: "math251-w2-bern-solve", name: "Bernoulli examples", hint: "and logistic growth" },
+          { id: "math251-w2-riccati", name: "Riccati", hint: "y = y₁ + 1/v" },
+        ],
+      },
+      {
+        label: "Exact",
+        tiles: [
+          { id: "math251-w2-exact-meaning", name: "What exact means", hint: "M = Fx, N = Fy" },
+          { id: "math251-w2-exact-solve", name: "Integrating back", hint: "find F = C" },
+          { id: "math251-w2-nonexact", name: "Not exact", hint: "find μ(x) or μ(y)" },
+        ],
+      },
+      {
+        label: "Putting it together",
+        tiles: [
+          { id: "math251-w2-mixed", name: "Mixed practice", hint: "spot it, then solve it" },
+          { id: "math251-w2-falling", name: "Falling object", hint: "terminal velocity" },
+        ],
+      },
     ],
   },
   {
