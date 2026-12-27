@@ -14,7 +14,8 @@ export type ContentBlockType =
   | "markdown"
   | "quiz"
   | "equations"
-  | "diagram";
+  | "diagram"
+  | "forum";
 
 interface BaseContentBlock {
   id: string;
@@ -211,6 +212,12 @@ export interface DiagramBlock extends BaseContentBlock {
   anim?: "car";
 }
 
+/** "How others explained it": cards for forum threads or guides, summarised in our words with a link to the original. */
+export interface ForumBlock extends BaseContentBlock {
+  type: "forum";
+  items: Array<Record<string, unknown>>;
+}
+
 export type ContentBlock =
   | TextBlock
   | MathBlock
@@ -225,7 +232,8 @@ export type ContentBlock =
   | MarkdownBlock
   | QuizBlock
   | EquationsBlock
-  | DiagramBlock;
+  | DiagramBlock
+  | ForumBlock;
 
 export interface Lesson {
   /** Internal content record representing a canonical Course -> Week -> Day. */

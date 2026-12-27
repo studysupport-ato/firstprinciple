@@ -282,7 +282,7 @@ export function LessonExperience({
   const b2bStep =
     activeBlocks.length > 0 &&
     activeBlocks.some((block) => block.render === "b2b") &&
-    activeBlocks.every((block) => ["heading", "markdown", "equations", "quiz", "diagram", "visualizer"].includes(block.type));
+    activeBlocks.every((block) => ["heading", "markdown", "equations", "quiz", "diagram", "visualizer", "forum"].includes(block.type));
 
   // After-lesson check: a board whose source carries data-b2b-check (always on the lesson's last step)
   // must be finished before the day can be completed. The board runs in a sandboxed iframe and reports
@@ -563,7 +563,7 @@ export function LessonExperience({
         className="lesson-steps-btn flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-3 font-sans text-xs font-semibold transition-colors"
       >
         <ListOrdered size={13} />
-        Steps {currentStep + 1} of {totalSteps}
+        {lesson.id?.startsWith("math251-") ? "Page" : "Steps"} {currentStep + 1} of {totalSteps}
       </button>
       {stepsOpen ? (
         <div role="dialog" aria-label="Lesson steps" className="lesson-steps-pop absolute right-0 top-9 z-50 w-[300px] max-w-[85vw] rounded-2xl border p-2 shadow-xl">

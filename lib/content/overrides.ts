@@ -579,6 +579,9 @@ export function validateBlock(block: ContentBlock): string[] {
       if (!Array.isArray(block.steps) || block.steps.length === 0) errors.push("Equations block needs at least one step.");
       else if (block.steps.some((step) => !step || !Array.isArray(step.rows))) errors.push("Every equations step needs a list of rows.");
       break;
+    case "forum":
+      if (!Array.isArray(block.items) || !block.items.length) errors.push("Add at least one explanation.");
+      break;
     case "diagram":
       if (typeof block.html !== "string" || !block.html.trim()) errors.push("Diagram needs its drawing.");
       break;

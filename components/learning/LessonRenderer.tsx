@@ -16,7 +16,10 @@ import { TextBlock } from "./blocks/TextBlock";
 import { WorkedExampleBlock } from "./blocks/WorkedExampleBlock";
 import { QuizBlock } from "./blocks/QuizBlock";
 import { EquationsBlock } from "./blocks/EquationsBlock";
+import { B2BStage } from "./B2BStage";
 import { isBoardSource, isCanvasSource, VisualizerBlock } from "./blocks/VisualizerBlock";
+
+const noop = () => undefined;
 
 export function renderBlock(block: ContentBlock, assetsById?: Record<string, Asset>, questionsById?: Record<string, Question>) {
   switch (block.type) {
@@ -46,6 +49,9 @@ export function renderBlock(block: ContentBlock, assetsById?: Record<string, Ass
       return <QuizBlock {...block} />;
     case "equations":
       return <EquationsBlock {...block} />;
+    case "forum":
+    case "diagram":
+      return <B2BStage blocks={[block]} controlsId="b2b-no-board-controls" onQuizDone={noop} />;
     default:
       return <div className="font-sans text-xs text-[#999999]">Unsupported content block.</div>;
   }

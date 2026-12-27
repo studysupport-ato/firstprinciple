@@ -12,7 +12,7 @@ import type { ContentBlock } from "@/lib/content/types";
 type B2BMount = { destroy(): void };
 type B2BLib = { mount(stage: HTMLElement, blocks: ContentBlock[], opts: { ctl: HTMLElement | null; scroller: HTMLElement | null; onQuizDone: (id: string) => void }): B2BMount };
 
-const VERSION = "20261226e";
+const VERSION = "20261227a";
 let loading: Promise<void> | null = null;
 
 function addOnce(tag: "script" | "link", url: string): Promise<void> {
