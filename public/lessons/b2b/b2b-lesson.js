@@ -550,6 +550,10 @@
     });
     return out;
   }
+  // A line of working wider than its column is shrunk to fit (phones), never below 60% of its size.
+  function fitWm(root) {
+    root.querySelectorAll(".wm, .mline").forEach((m) => { const f0 = parseFloat(getComputedStyle(m).fontSize); let f = f0; while (m.scrollWidth > m.clientWidth + 2 && f > f0 * 0.6) { f -= 1; m.style.fontSize = f + "px"; } });
+  }
   function stackHtml(steps, opt) {
     opt = opt || {};
     let n = opt.start || 0;
@@ -708,6 +712,7 @@
     }
     function shrink() {
       host.querySelectorAll(".aL .math, .aR .math").forEach((m) => { let f = parseFloat(getComputedStyle(m).fontSize); while (m.scrollWidth > m.clientWidth + 2 && f > 13) { f -= 1; m.style.fontSize = f + "px"; } });
+      fitWm(host);
     }
     function renderAcc() {
       const st = steps[k];
@@ -744,6 +749,7 @@
       }
       host.innerHTML = html;
       fill(host);
+      fitWm(host);
       if (v) { const m = (v.full || v.left).mount; if (m) m(host); }
       host.querySelectorAll(".rv").forEach((el, j) => { el.style.animationDelay = 150 + j * 650 + "ms"; el.classList.add("in"); });
       if (host.querySelector(".bcols .wstep, .bone .wstep, .bfull .wstep")) startTL(host, 600); else TL = { items: [], i: 0, box: null };

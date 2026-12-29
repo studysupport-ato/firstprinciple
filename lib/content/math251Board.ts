@@ -4,7 +4,6 @@ export type BoardTile = { id?: string; name: string; hint: string };
 export type BoardRow = { label: string; tiles: BoardTile[] };
 export type BoardFamily = { heading: string; week: string; rows: BoardRow[] };
 
-const soon = (name: string, hint: string): BoardTile => ({ name, hint });
 
 export const MATH251_BOARD: BoardFamily[] = [
   {
@@ -122,20 +121,76 @@ export const MATH251_BOARD: BoardFamily[] = [
     heading: "Higher order: homogeneous",
     week: "Week 3",
     rows: [
-      { label: "Distinct roots", tiles: [{ id: "math251-auxiliary-real-roots", name: "Distinct roots", hint: "two exponentials" }] },
-      { label: "Repeated root", tiles: [{ id: "math251-auxiliary-repeated-roots", name: "Repeated root", hint: "add an x" }] },
-      { label: "Complex roots", tiles: [{ id: "math251-auxiliary-complex-roots", name: "Complex roots", hint: "waves in an envelope" }] },
-      { label: "Initial values", tiles: [{ id: "math251-initial-value-problems", name: "Initial values", hint: "find the constants" }] },
+      {
+        label: "The idea",
+        tiles: [
+          { id: "math251-w3-intro", name: "Second-order linear", hint: "solutions add up" },
+          { id: "math251-w3-aux", name: "Why e^(mx)", hint: "the auxiliary equation" },
+        ],
+      },
+      {
+        label: "The roots",
+        tiles: [
+          { id: "math251-w3-distinct", name: "Distinct roots", hint: "two exponentials" },
+          { id: "math251-w3-repeated", name: "Repeated root", hint: "add an x" },
+          { id: "math251-w3-complex", name: "Complex roots", hint: "waves in an envelope" },
+          { id: "math251-w3-higher", name: "Third order and higher", hint: "more roots, same rules" },
+        ],
+      },
+      {
+        label: "Initial values",
+        tiles: [
+          { id: "math251-w3-ivp", name: "Initial values", hint: "find both constants" },
+        ],
+      },
     ],
   },
   {
     heading: "Higher order: non-homogeneous",
     week: "Week 3",
     rows: [
-      { label: "D-operator", tiles: [soon("D-operator", "1/f(D) acting on g")] },
-      { label: "Undetermined coefficients", tiles: [{ id: "math251-undetermined-coefficients", name: "Undetermined coefficients", hint: "match the push" }] },
-      { label: "Variation of parameters", tiles: [{ id: "math251-variation-of-parameters", name: "Variation of parameters", hint: "with the Wronskian" }] },
-      { label: "Application", tiles: [{ id: "math251-rlc", name: "RLC circuit", hint: "the RLC circuit: charge that swings" }] },
+      {
+        label: "The structure",
+        tiles: [
+          { id: "math251-w3-nonhom", name: "y = yc + yp", hint: "complementary plus particular" },
+        ],
+      },
+      {
+        label: "D-operator",
+        tiles: [
+          { id: "math251-w3-dop-exp", name: "D-operator: e^(ax)", hint: "put D = a" },
+          { id: "math251-w3-dop-trig", name: "D-operator: sin and cos", hint: "D² → −a²" },
+          { id: "math251-w3-dop-poly", name: "D-operator: polynomials", hint: "series and the shift rule" },
+        ],
+      },
+      {
+        label: "Undetermined coefficients",
+        tiles: [
+          { id: "math251-w3-uc", name: "Undetermined coefficients", hint: "match the push" },
+          { id: "math251-w3-uc-mod", name: "The modification rule", hint: "multiply by x" },
+        ],
+      },
+      {
+        label: "Variation of parameters",
+        tiles: [
+          { id: "math251-w3-wronskian", name: "The Wronskian", hint: "are they independent?" },
+          { id: "math251-w3-vop", name: "Variation of parameters", hint: "works for any g" },
+        ],
+      },
+      {
+        label: "Applications",
+        tiles: [
+          { id: "math251-w3-spring", name: "Spring and mass", hint: "swing and die away" },
+          { id: "math251-w3-rlc", name: "RLC circuit", hint: "charge that swings" },
+          { id: "math251-rlc", name: "RLC simulator", hint: "your interactive circuit" },
+        ],
+      },
+      {
+        label: "Putting it together",
+        tiles: [
+          { id: "math251-w3-mixed", name: "Mixed practice", hint: "pick the method" },
+        ],
+      },
     ],
   },
   {
@@ -143,18 +198,26 @@ export const MATH251_BOARD: BoardFamily[] = [
     week: "Week 4",
     rows: [
       {
+        label: "Setting up",
+        tiles: [
+          { id: "math251-w4-matrix", name: "Matrix form", hint: "X′ = AX" },
+          { id: "math251-w4-eigen", name: "Eigenvalues", hint: "a top-up" },
+        ],
+      },
+      {
         label: "Solving",
         tiles: [
-          { id: "math251-matrix-form", name: "Matrix form", hint: "X′ = AX" },
-          { id: "math251-homogeneous-systems", name: "Homogeneous", hint: "eigenvalues" },
-          { id: "math251-non-homogeneous-systems", name: "Non-homogeneous", hint: "add the push" },
+          { id: "math251-w4-real", name: "Real eigenvalues", hint: "two exponentials" },
+          { id: "math251-w4-complex", name: "Complex eigenvalues", hint: "loops and spirals" },
+          { id: "math251-w4-repeated", name: "Repeated eigenvalue", hint: "add a t" },
+          { id: "math251-w4-nonhom", name: "Non-homogeneous", hint: "add the push" },
         ],
       },
       {
         label: "Applications",
         tiles: [
-          { id: "math251-hemodialysis", name: "Hemodialysis", hint: "cleaning the blood" },
-          { id: "math251-predator-prey", name: "Predator and prey", hint: "two populations" },
+          { id: "math251-w4-hemo", name: "Hemodialysis", hint: "cleaning the blood" },
+          { id: "math251-w4-predprey", name: "Predator and prey", hint: "two populations" },
         ],
       },
     ],
@@ -166,16 +229,25 @@ export const MATH251_BOARD: BoardFamily[] = [
       {
         label: "Transforms",
         tiles: [
-          { id: "math251-laplace-definition", name: "The table", hint: "standard transforms" },
-          { id: "math251-laplace-properties", name: "Properties", hint: "shifting and derivatives" },
-          { id: "math251-inverse-laplace", name: "Going back", hint: "inverse, partial fractions" },
+          { id: "math251-w5-def", name: "The definition", hint: "the integral" },
+          { id: "math251-w5-table", name: "The table", hint: "and linearity" },
+          { id: "math251-w5-shift", name: "First shift", hint: "e^(at) moves s" },
+          { id: "math251-w5-deriv", name: "Derivatives", hint: "y′ becomes sY" },
+        ],
+      },
+      {
+        label: "Going back",
+        tiles: [
+          { id: "math251-w5-inverse", name: "The inverse", hint: "complete the square" },
+          { id: "math251-w5-pf", name: "Partial fractions", hint: "cover-up" },
         ],
       },
       {
         label: "Solving",
         tiles: [
-          { id: "math251-laplace-ivp", name: "Initial values", hint: "algebra, then back" },
-          { id: "math251-step-functions", name: "Step functions", hint: "switched inputs" },
+          { id: "math251-w5-ivp", name: "Initial values", hint: "algebra, then back" },
+          { id: "math251-w5-step", name: "Step functions", hint: "the second shift" },
+          { id: "math251-w5-switched", name: "Switched inputs", hint: "on and off" },
         ],
       },
     ],
