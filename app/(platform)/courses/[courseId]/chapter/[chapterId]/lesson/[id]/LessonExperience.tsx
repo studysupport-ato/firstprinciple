@@ -5,6 +5,7 @@ import { markLessonBackRestore, readLessonBack } from "@/components/platform/Nav
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronLeft, ListOrdered, Moon, Sun, X } from "lucide-react";
 import { FlagButton } from "@/components/flags/FlagButton";
+import { ReviewNotesPanel } from "@/components/review/ReviewNotesPanel";
 import { courseCodeLabel } from "@/lib/flags/shared";
 import Link from "next/link";
 import { completeDay, saveLessonPosition, startDay } from "@/lib/progress";
@@ -448,13 +449,16 @@ export function LessonExperience({
     const local = readLessonMemory(lesson.id);
     const lastIndex = Math.max(0, totalSteps - 1);
     const account = savedPosition ?? null;
-    const last = account && account.at > local.at ? account.last : local.last;
+    // A link from a review note (?page=N) opens the lesson on that page.
+    const linked = typeof window !== "undefined" ? Number(new URLSearchParams(window.location.search).get("page")) : NaN;
+    const fromLink = Number.isInteger(linked) && linked >= 1 && linked <= totalSteps ? linked - 1 : null;
+    const last = fromLink ?? (account && account.at > local.at ? account.last : local.last);
     const reached = Math.max(local.max, account?.max ?? 0, last);
     const furthest = completedBefore ? lastIndex : Math.min(reached, lastIndex);
     maxStepRef.current = furthest;
     setMaxStep(furthest);
     if (local.quizzes.length) setAnsweredQuizzes(new Set(local.quizzes));
-    if (!preview && last > 0 && last <= lastIndex) {
+    if ((!preview || fromLink !== null) && last > 0 && last <= lastIndex) {
       setResumedAt(last);
       void navigateToStep(last).finally(() => { positionReady.current = true; });
     } else {
@@ -646,6 +650,19 @@ export function LessonExperience({
             />
           ))}
         </div>
+        {!freePreview ? (
+          <div className="mr-2 shrink-0">
+            <ReviewNotesPanel
+              courseId={courseId}
+              lessonId={lesson.id}
+              lessonTitle={plainHeading(lesson.title) || "Lesson"}
+              weekLabel={weekLabel}
+              page={currentStep + 1}
+              pageTitle={stepTitles[currentStep] ?? ""}
+              onGoToPage={(page) => void navigateToStep(page - 1)}
+            />
+          </div>
+        ) : null}
         {!preview ? (
           <div className="mr-2 shrink-0">
             <FlagButton

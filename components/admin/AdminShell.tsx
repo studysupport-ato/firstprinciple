@@ -25,8 +25,7 @@ import {
   Users,
   X,
   UserCheck,
-  Cpu,
-} from "lucide-react";
+  Cpu, MessageSquareText } from "lucide-react";
 import { BrandLogo } from "@/components/branding/BrandLogo";
 import { setAdminAuthenticated } from "@/lib/adminAuth";
 import { adminLogoutAction } from "@/lib/adminContentActions";
@@ -39,6 +38,7 @@ const navigation = [
   { label: "Questions", href: "/admin/questions", icon: FileText },
   { label: "Assessments", href: "/admin/assessments", icon: ShieldCheck },
   { label: "Flags", href: "/admin/flags", icon: Flag },
+  { label: "Review notes", href: "/admin/review-notes", icon: MessageSquareText },
   { label: "Students", href: "/admin/students", icon: Users },
   { label: "Notifications", href: "/admin/notifications", icon: BellRing },
   { label: "Email", href: "/admin/email", icon: Mail },
