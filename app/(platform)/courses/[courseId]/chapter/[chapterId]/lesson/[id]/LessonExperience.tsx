@@ -558,6 +558,24 @@ export function LessonExperience({
     </nav>
   );
 
+  // "Videos" jumps straight to the lesson's Watch and reinforce page, and back again.
+  const videoStep = stepTitles.findIndex((title) => /watch and reinforce/i.test(title));
+  const [videoBack, setVideoBack] = useState<number | null>(null);
+  useEffect(() => { if (videoBack !== null && currentStep !== videoStep) setVideoBack(null); }, [currentStep, videoStep, videoBack]);
+  const videoButton = videoStep >= 0 && (videoBack !== null || currentStep !== videoStep) ? (
+    <button
+      type="button"
+      disabled={loadingStep !== null}
+      onClick={() => {
+        if (videoBack !== null) { const back = videoBack; setVideoBack(null); void navigateToStep(back); }
+        else { const from = currentStep; void navigateToStep(videoStep).then(() => setVideoBack(from)); }
+      }}
+      className="flex h-7 shrink-0 items-center gap-1 rounded-full bg-[#5A1A28] px-3 font-sans text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+    >
+      {videoBack !== null ? `‹ Page ${videoBack + 1}` : "▶ Videos"}
+    </button>
+  ) : null;
+
   const stepsButton = totalSteps > 1 ? (
     <div className="relative">
       <button
@@ -678,7 +696,7 @@ export function LessonExperience({
             />
           </div>
         ) : null}
-        <div className="lesson-steps-host text-[#25231F]">{stepsButton}</div>
+        <div className="lesson-steps-host flex items-center gap-2 text-[#25231F]">{videoButton}{stepsButton}</div>
       </header>
 
       {freePreview ? (
